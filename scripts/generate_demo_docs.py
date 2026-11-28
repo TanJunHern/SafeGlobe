@@ -142,7 +142,44 @@ POLICY_LINES = [
 DOCS = [
     ("ACRA_Grandmas_Teeth_Consulting", ACRA_TITLE, ACRA_LINES),
     ("CDDQ_Pip_Grandmas_Teeth", CDDQ_TITLE, CDDQ_LINES),
-    ("Third_Party_Risk_Policy_Wolf_Kingdom", POLICY_TITLE, POLICY_LINES)
+    ("Third_Party_Risk_Policy_Wolf_Kingdom", POLICY_TITLE, POLICY_LINES),
+    ("Little_Red_Riding_Hood_Demo_Story", "DUE DILLY: THE LITTLE RED RIDING HOOD COMPLIANCE STORY", [
+        "DUE DILLY DEMO SCENARIO: THE LITTLE RED RIDING HOOD COMPLIANCE STORY",
+        "====================================================================",
+        "Cast of Characters:",
+        "- Puddle (Little Red Riding Hood): DueDilly Onboarding Analyst receiving the intake.",
+        "- Pip (The Wolf in Disguise): Authorized representative of the target counterparty.",
+        "- Grandma's Teeth Consulting Pte. Ltd.: Entity requesting supplier onboarding (UEN: 202609999W).",
+        "- The Big Bad Wolf: 100% Ultimate Beneficial Owner (Watchlist ID: WLF-001).",
+        "- Wolf Kingdom: Critical/Prohibited Jurisdiction (+45 pts) under Policy Section 4.1.",
+        "- Grace Teo: Compliance Officer conducting review in the compliance portal.",
+        "",
+        "ACT 1 - THE INTAKE IN THE WOODS",
+        "Puddle logs into the Employee Portal and receives an onboarding request for",
+        "Grandma's Teeth Consulting Pte. Ltd., submitted by representative Pip.",
+        "Puddle uploads the ACRA extract (ACRA_Grandmas_Teeth_Consulting.pdf).",
+        "",
+        "ACT 2 - POND-GUARD SEES THROUGH THE TEETH (RISK SCORE: 95/100)",
+        "The 6 Pond-Guard parallel agents run instantly without needing external internet:",
+        "1. Sanctions Agent: Identifies 100% UBO The Big Bad Wolf on Watchlist WLF-001 (+50 pts).",
+        "2. Country Agent: Flags Wolf Kingdom as Prohibited Jurisdiction under Policy Section 4.1 (+45 pts).",
+        "Result: Overall Risk Score 95 / 100 (HIGH RISK - ESCALATE).",
+        "",
+        "ACT 3 - THE WOLF'S DISGUISE (CDDQ QUESTIONNAIRE)",
+        "A DDQ is triggered and sent to counterparty declarant Pip.",
+        "Pip fills in the questionnaire (CDDQ_Pip_Grandmas_Teeth.pdf) and declares 'No'",
+        "on Question 4 (Sanctions self-declaration) to conceal The Big Bad Wolf's identity.",
+        "",
+        "ACT 4 - DUCK-SCANNER CATCHES THE CONTRADICTION",
+        "Duck-Scanner parses the CDDQ and triggers Answer Verification.",
+        "Contradiction Alert: Pip declared 'No', directly contradicting the WLF-001 finding!",
+        "",
+        "ACT 5 - COPILOT MEMENTO & MANDATORY REJECTION",
+        "Reviewer Copilot drafts the final case decision note for Grace Teo:",
+        "'ESCALATE / REJECT: Grandma's Teeth Consulting is incorporated in Wolf Kingdom",
+        "(Policy Section 4.1). 100% UBO The Big Bad Wolf is on Watchlist WLF-001 (Policy Section 5.3).",
+        "Pip falsely declared No on sanctions. Mandatory rejection signed.'"
+    ])
 ]
 
 TARGET_DIRS = [

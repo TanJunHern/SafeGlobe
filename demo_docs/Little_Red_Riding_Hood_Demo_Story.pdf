@@ -1,0 +1,72 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 3057 >>
+stream
+BT
+/F1 14 Tf
+50 750 Td
+(DUE DILLY: THE LITTLE RED RIDING HOOD COMPLIANCE STORY) Tj
+/F1 10 Tf
+1 0 0 1 50 720 Tm (DUE DILLY DEMO SCENARIO: THE LITTLE RED RIDING HOOD COMPLIANCE STORY) Tj
+1 0 0 1 50 706 Tm (====================================================================) Tj
+1 0 0 1 50 692 Tm (Cast of Characters:) Tj
+1 0 0 1 50 678 Tm (- Puddle \(Little Red Riding Hood\): DueDilly Onboarding Analyst receiving the intake.) Tj
+1 0 0 1 50 664 Tm (- Pip \(The Wolf in Disguise\): Authorized representative of the target counterparty.) Tj
+1 0 0 1 50 650 Tm (- Grandma's Teeth Consulting Pte. Ltd.: Entity requesting supplier onboarding \(UEN: 202609999W\).) Tj
+1 0 0 1 50 636 Tm (- The Big Bad Wolf: 100% Ultimate Beneficial Owner \(Watchlist ID: WLF-001\).) Tj
+1 0 0 1 50 622 Tm (- Wolf Kingdom: Critical/Prohibited Jurisdiction \(+45 pts\) under Policy Section 4.1.) Tj
+1 0 0 1 50 608 Tm (- Grace Teo: Compliance Officer conducting review in the compliance portal.) Tj
+1 0 0 1 50 594 Tm () Tj
+1 0 0 1 50 580 Tm (ACT 1 - THE INTAKE IN THE WOODS) Tj
+1 0 0 1 50 566 Tm (Puddle logs into the Employee Portal and receives an onboarding request for) Tj
+1 0 0 1 50 552 Tm (Grandma's Teeth Consulting Pte. Ltd., submitted by representative Pip.) Tj
+1 0 0 1 50 538 Tm (Puddle uploads the ACRA extract \(ACRA_Grandmas_Teeth_Consulting.pdf\).) Tj
+1 0 0 1 50 524 Tm () Tj
+1 0 0 1 50 510 Tm (ACT 2 - POND-GUARD SEES THROUGH THE TEETH \(RISK SCORE: 95/100\)) Tj
+1 0 0 1 50 496 Tm (The 6 Pond-Guard parallel agents run instantly without needing external internet:) Tj
+1 0 0 1 50 482 Tm (1. Sanctions Agent: Identifies 100% UBO The Big Bad Wolf on Watchlist WLF-001 \(+50 pts\).) Tj
+1 0 0 1 50 468 Tm (2. Country Agent: Flags Wolf Kingdom as Prohibited Jurisdiction under Policy Section 4.1 \(+45 pts\).) Tj
+1 0 0 1 50 454 Tm (Result: Overall Risk Score 95 / 100 \(HIGH RISK - ESCALATE\).) Tj
+1 0 0 1 50 440 Tm () Tj
+1 0 0 1 50 426 Tm (ACT 3 - THE WOLF'S DISGUISE \(CDDQ QUESTIONNAIRE\)) Tj
+1 0 0 1 50 412 Tm (A DDQ is triggered and sent to counterparty declarant Pip.) Tj
+1 0 0 1 50 398 Tm (Pip fills in the questionnaire \(CDDQ_Pip_Grandmas_Teeth.pdf\) and declares 'No') Tj
+1 0 0 1 50 384 Tm (on Question 4 \(Sanctions self-declaration\) to conceal The Big Bad Wolf's identity.) Tj
+1 0 0 1 50 370 Tm () Tj
+1 0 0 1 50 356 Tm (ACT 4 - DUCK-SCANNER CATCHES THE CONTRADICTION) Tj
+1 0 0 1 50 342 Tm (Duck-Scanner parses the CDDQ and triggers Answer Verification.) Tj
+1 0 0 1 50 328 Tm (Contradiction Alert: Pip declared 'No', directly contradicting the WLF-001 finding!) Tj
+1 0 0 1 50 314 Tm () Tj
+1 0 0 1 50 300 Tm (ACT 5 - COPILOT MEMENTO & MANDATORY REJECTION) Tj
+1 0 0 1 50 286 Tm (Reviewer Copilot drafts the final case decision note for Grace Teo:) Tj
+1 0 0 1 50 272 Tm ('ESCALATE / REJECT: Grandma's Teeth Consulting is incorporated in Wolf Kingdom) Tj
+1 0 0 1 50 258 Tm (\(Policy Section 4.1\). 100% UBO The Big Bad Wolf is on Watchlist WLF-001 \(Policy Section 5.3\).) Tj
+1 0 0 1 50 244 Tm (Pip falsely declared No on sanctions. Mandatory rejection signed.') Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000003350 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+3420
+%%EOF
