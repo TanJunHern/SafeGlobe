@@ -149,7 +149,7 @@ function previewRules(db, patch, now = Date.now()) {
 // Demo counterparties. All five are fictional (src/db/seed-data.js); their findings restate the facts already
 // in that seed data in the findings format, so the demo scores come out of the scorer, not out of a literal.
 // ---------------------------------------------------------------------------------------------------------
-const DEMO_VERSION = 1;
+const DEMO_VERSION = 2;
 const DEMO_SETTING = 'risk_demo_findings_version';
 const BUILT_IN_LISTS = 'Built-in sanctions and PEP data';
 
@@ -279,6 +279,48 @@ function demoCases(db, rules) {
           summary: 'The name, date of birth and nationality all match an entry on the UK sanctions list.',
           evidence_quote: 'Matched on name, date of birth, nationality.', source_name: 'UK sanctions list', source_trust: 'High',
           read_at: readAt, match_basis: 'second_identifier' })
+      ]
+    });
+  }
+
+  // The Big Bad Wolf: Prohibited predator watchlist match (WLF-001)
+  {
+    const readAt = '2026-10-06T09:15:00+08:00';
+    cases.push({
+      id: 'big-bad-wolf',
+      checks: {
+        sanctions: { ran: true, source_name: 'DueDilly Duck-Guard Prohibited Predator List (WLF-001)', source_url: sourceLink('DueDilly Duck-Guard Prohibited Predator List (WLF-001)', 'F-wolf-sanctions'), read_at: readAt, result: 'Match (WLF-001)' },
+        pep: listCheck(readAt)
+      },
+      findings: [
+        demo({ id: 'F-wolf-sanctions', category: 'sanctions_confirmed', subject: 'The Big Bad Wolf', agent: 'Sentry',
+          summary: 'Matched DueDilly Duck-Guard Prohibited Predator List under identifier WLF-001. Severe predator risk.',
+          evidence_quote: 'Matched on name, Watchlist ID WLF-001, biometric profile. Designated predator.',
+          source_name: 'DueDilly Duck-Guard Prohibited Predator List (WLF-001)', source_trust: 'High',
+          read_at: readAt, match_basis: 'second_identifier' })
+      ]
+    });
+  }
+
+  // Grandma's Teeth Consulting Pte. Ltd.: 100% UBO is The Big Bad Wolf, Jurisdiction is Wolf Kingdom
+  {
+    const readAt = '2026-10-06T09:15:00+08:00';
+    const c = mark(country('grandmas-teeth', [{ value: 'WLF', role: 'country of incorporation' }], readAt));
+    cases.push({
+      id: 'grandmas-teeth',
+      checks: {
+        sanctions: { ran: true, source_name: 'DueDilly Duck-Guard Prohibited Predator List (WLF-001)', source_url: sourceLink('DueDilly Duck-Guard Prohibited Predator List (WLF-001)', 'F-grandmas-ubo'), read_at: readAt, result: '100% UBO match' },
+        pep: listCheck(readAt),
+        country: c.check,
+        ownership: { ran: true, source_name: 'ACRA Bizfile & Corporate Registry', source_url: sourceLink('ACRA Bizfile & Corporate Registry', 'F-grandmas-ubo'), read_at: readAt, result: '100% owned by The Big Bad Wolf' }
+      },
+      findings: [
+        demo({ id: 'F-grandmas-ubo', category: 'sanctions_ubo', subject: 'The Big Bad Wolf (100% UBO of Grandma\'s Teeth Consulting)', agent: 'Sentry',
+          summary: '100% Ultimate Beneficial Owner matches DueDilly Duck-Guard Watchlist WLF-001 (Clause §5.3, +50 pts).',
+          evidence_quote: '100% Ultimate Beneficial Owner matches DueDilly Duck-Guard Watchlist WLF-001 (Clause §5.3).',
+          source_name: 'DueDilly Duck-Guard Prohibited Predator List (WLF-001)', source_trust: 'High',
+          read_at: readAt, match_basis: 'second_identifier' }),
+        c.finding
       ]
     });
   }

@@ -472,7 +472,33 @@ class SqliteDatabase {
     }
 
     const row = this.db.prepare('SELECT COUNT(*) as count FROM entities').get();
-    if (row && row.count > 0) return; // already seeded
+    if (row && row.count > 0) {
+      // Ensure seed entities (like big-bad-wolf and grandmas-teeth) exist even if db was created before them
+      const insertEntity = this.db.prepare(`
+        INSERT OR IGNORE INTO entities 
+        (id, kind, name, short_name, role, jurisdiction, city, reg_no, risk, confidence, owner, trigger_event, since, claimed, summary, metadata_json)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const o of seed.ORGS) {
+        insertEntity.run(
+          o.id, 'org', o.name, o.short || o.name, o.role || '', o.a3 || '', o.city || '', o.reg || '',
+          o.risk || 0, o.conf || 0, o.owner || 'Sofia Lim', o.trigger || '', o.since || '', o.claimed ? 1 : 0,
+          o.summary || '', JSON.stringify({ ll: o.ll, factors: o.factors || [], raise: o.raise || '', findings: o.findings || [], linked: !!o.linked, stateOwned: !!o.stateOwned, ddqPending: !!o.ddqPending })
+        );
+      }
+      for (const p of seed.PEOPLE) {
+        insertEntity.run(
+          p.id, 'person', p.name, p.name, p.role, '', '', '',
+          p.risk || 0, p.conf || 0, p.owner || 'Hafiz Rahman', p.trigger || '', '', 0,
+          p.note || '', JSON.stringify({ pep: !!p.pep, lists: p.lists || [], note: p.note || '' })
+        );
+      }
+      const insertEdge = this.db.prepare('INSERT OR IGNORE INTO ownership_edges (source_id, target_id, label, provenance, confidence) VALUES (?, ?, ?, ?, ?)');
+      for (const [src, tgt, lab, prov, confVal] of seed.EDGES) {
+        insertEdge.run(src, tgt, lab, prov, confVal || null);
+      }
+      return; // already seeded
+    }
 
     // 1. Seed CPI
     const insertCpi = this.db.prepare('INSERT OR REPLACE INTO cpi (a3, name, score, rank) VALUES (?, ?, ?, ?)');

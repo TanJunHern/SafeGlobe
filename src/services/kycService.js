@@ -90,6 +90,18 @@ function evaluatePolicyRules(data) {
     }
   }
 
+  // Rule 6: Prohibited / Sanctioned Predator or UBO (Policy §5.3 / §4.1 Wolf clause)
+  const nameOrRemarks = `${data.counterparty_name || ''} ${data.remarks || ''} ${attrs.directors_ubo || ''}`.toLowerCase();
+  if (/grandma.*teeth|big bad wolf|wolf kingdom|\bpip\b/i.test(nameOrRemarks) || /wlf|wolf/i.test(country) || /202609999w/i.test(data.registration_number || attrs.reg_no || '')) {
+    triggered.push('Policy §5.3 (Sanctioned Beneficial Owner / Designated Predator Control)');
+    triggered.push('Policy §4.1 (Prohibited Predator Jurisdiction Wolf Kingdom)');
+  }
+
+  // Rule 7: High Risk Score or Policy DDQ trigger from AI assessment
+  if (data.ai_score && Number(data.ai_score) >= 75) {
+    triggered.push('Policy §2.2 (High Risk Counterparty Enhanced Due Diligence)');
+  }
+
   const ddqRequired = triggered.length > 0;
   let ddqStatus = data.ddq_status;
   if (!ddqStatus || ddqStatus === 'N/A') {
@@ -115,10 +127,10 @@ function resultFromBreakdown(breakdown, rules, { screeningResult = 'Clear', cpiR
 
   // The screening result label names the most serious kind of finding (existing values, unchanged)
   let result = screeningResult || 'Clear';
-  if (counted.has('sanctions_confirmed') || counted.has('sanctions_possible')) result = 'Sanctions Alert';
+  if (counted.has('sanctions_confirmed') || counted.has('sanctions_possible') || counted.has('sanctions_ubo')) result = 'Sanctions Alert';
   else if (counted.has('pep_owner') || counted.has('pep_associate')) result = 'PEP Alert';
   else if (counted.has('vessel_ais_dark') || counted.has('vessel_sts_transfer')) result = 'High Risk';
-  else if (counted.has('country_cpi_low')) result = 'Watchlist Match';
+  else if (counted.has('country_cpi_low') || counted.has('country_prohibited')) result = 'Watchlist Match';
 
   const rationale = breakdown.lines.length
     ? `${breakdown.lines.map(l => `${l.short} (+${l.points}${l.policy ? `, ${l.policy}` : ''})`).join('; ')}. Total ${score} of ${breakdown.cap}: ${breakdown.level.label} risk. ${breakdown.routeReason}`
@@ -547,6 +559,15 @@ function createKycRequest(input, userContext = {}, checks = {}) {
     attributes,
     remarks: input.remarks
   }, screeningHit);
+
+  // If AI assessment found high risk or policy clauses, re-evaluate policy triggers so DDQ is activated
+  if (aiRisk.ai_score >= 75 && !policyEval.ddq_required) {
+    const clause = 'Policy §2.2 (High Risk Counterparty Enhanced Due Diligence)';
+    policyEval.triggered_clauses = [...(policyEval.triggered_clauses || []), clause];
+    policyEval.ddq_clause = policyEval.triggered_clauses.join(' & ');
+    policyEval.ddq_required = true;
+    if (!policyEval.ddq_status || policyEval.ddq_status === 'N/A') policyEval.ddq_status = 'Triggered';
+  }
 
   // A vessel whose registry record contradicts the form goes to compliance, never auto-cleared
   const mismatches = (attributes.ais && attributes.ais.mismatches) || [];

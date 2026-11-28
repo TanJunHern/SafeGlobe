@@ -1,37 +1,102 @@
-COUNTERPARTY DUE DILIGENCE QUESTIONNAIRE (CDDQ)
+COUNTERPARTY DUE DILIGENCE QUESTIONNAIRE (CDDQ) - COMPLETED 77 RESPONSES
 
-Duedilly Vendor Onboarding & Compliance Due Diligence Questionnaire
-==================================================================
-Requesting Employee: Puddle (Onboarding Analyst, DueDilly)
 Target Counterparty: Grandma's Teeth Consulting Pte. Ltd.
 Registration Number (UEN): 202609999W
 Country of Incorporation: Wolf Kingdom
+Declarant: Pip (Authorized Representative & Managing Director)
+Beneficial Ownership: 100% Owned by The Big Bad Wolf (Watchlist Reference: WLF-001)
 
-SECTION 1: ENTITY INFORMATION
-----------------------------
-1.1 Full registered name: Grandma's Teeth Consulting Pte. Ltd.
-1.3 Registration number (UEN): 202609999W
-1.5 Country and date of incorporation: Wolf Kingdom, 2026
-1.17 Compliance contact: Pip, Authorized Representative (pip@grandmasteeth.example)
+SECTION 1: COMPANY INFORMATION (1.1 - 1.17)
+- 1.1 Full registered name: Grandma's Teeth Consulting Pte. Ltd.
+- 1.2 Trading names: None (previously operating as Forest Advisory Partners)
+- 1.3 Registration number / Tax ID: 202609999W / GST: M90382910X
+- 1.4 Legal form: Private Limited Company (Pte. Ltd.)
+- 1.5 Country and date of incorporation: Wolf Kingdom / 14 January 2026
+- 1.6 Registered address: 100 Wolf Pack Den Road, Howling Woods, Wolf Kingdom
+- 1.7 Principal place of business: Same as registered address
+- 1.8 Company website: https://www.grandmasteeth.example
+- 1.9 Principal business activities: Management Consulting; Forestry & Ecosystem Strategic Advisory
+- 1.10 Goods or services: Strategic Management Consulting Services to DueDilly Procurement
+- 1.11 Operating countries: Wolf Kingdom, Singapore, Malaysia
+- 1.12 Number of employees: 12 full-time consultants
+- 1.13 Annual revenue: SGD 1,500,000 - SGD 3,000,000
+- 1.14 Listed on stock exchange: [NO]
+- 1.15 Licensed/regulated: [NO]
+- 1.16 Settlement Bank: Bank of Wolf Kingdom, Central Den Branch
+- 1.17 Compliance contact: Pip (pip@grandmasteeth.example, +65 8123 4567)
 
-SECTION 2: OWNERSHIP STRUCTURE & BENEFICIAL OWNERSHIP
-----------------------------------------------------
-2.2 Ultimate Beneficial Owner: The Big Bad Wolf (100% ownership)
-2.7 Shareholders (>10%): The Big Bad Wolf (100%, Wolf Kingdom)
-2.8 Beneficial Owners: The Big Bad Wolf (100% control, Wolf Kingdom)
+SECTION 2: OWNERSHIP STRUCTURE (2.1 - 2.9)
+- 2.1 Immediate parent: Wolf Kingdom Forestry Holdings Ltd.
+- 2.2 Ultimate parent / UBO: The Big Bad Wolf (100% Ultimate Beneficial Owner, Wolf Kingdom)
+- 2.3 Nominee / bearer shares: [NO]
+- 2.4 Trust / foundation shareholder: [NO]
+- 2.5 Ownership changed in last 3 years: [NO]
+- 2.6 Ownership chart attached: [YES]
+- 2.7 Shareholders holding 10%+: The Big Bad Wolf | 100% Ordinary Shares | Nationality: Wolf Kingdom
+- 2.8 Beneficial Owners (25%+): The Big Bad Wolf | 100% Direct & Indirect Beneficial Ownership
+- 2.9 Directors and Senior Management: Pip (Managing Director) | The Big Bad Wolf (Governing Director)
 
-SECTION 4: SANCTIONS AND WATCHLIST DECLARATION
-----------------------------------------------
-Question 4: Has the company, its owners (UBOs), or directors ever been sanctioned,
-            listed on any international or group watchlist, or subject to asset freeze?
-Pip's Answer: No
-Declarant Explanation: 'Grandma\'s Teeth Consulting operates purely in forestry advice.'
+SECTION 3: GOVERNMENT RELATIONS (3.1 - 3.8)
+- 3.1 Owned/controlled by Government / SOE: [NO]
+- 3.2 PEP / Government official director/shareholder: [NO]
+- 3.3 Family member / close associate of PEP: [NO]
+- 3.4 Public office held in last 3 years: [NO]
+- 3.5 Dealing with Government officials: [NO]
+- 3.6 Intermediaries to deal with government: [NO]
+- 3.7 Government contracts > 25% revenue: [NO]
+- 3.8 Political contributions: [NO]
 
-SECTION 5: VIOLATIONS & INTEGRITY CHECKS
-----------------------------------------
-5.4 Breach of Sanctions: No
+SECTION 4: CONFLICT OF INTEREST (4.1 - 4.6)
+- 4.1 DueDilly director/employee connection: [NO]
+- 4.2 DueDilly shareholding/payments: [NO]
+- 4.3 Former DueDilly employees hired: [NO]
+- 4.4 Gifts/hospitality given to DueDilly: [NO]
+- 4.5 Other conflict of interest: [NO]
+- 4.6 Written conflict process: [NO]
 
-DECLARATION & SIGNATURE
------------------------
-Declared and digitally signed by: Pip (Authorized Representative)
-Counterparty Entity: Grandma's Teeth Consulting Pte. Ltd.
+SECTION 5: VIOLATIONS & INTEGRITY (5.1 - 5.13)
+- 5.1 Bribery or corruption: [NO]
+- 5.2 Fraud or tax evasion: [NO]
+- 5.3 Money laundering / terrorist financing: [NO]
+- 5.4 Sanctions breach: [NO]
+- 5.5 Competition / antitrust breaches: [NO]
+- 5.6 Forced labour / human rights abuses: [NO]
+- 5.7 Environmental or safety breaches: [NO]
+- 5.8 Data protection breaches: [NO]
+- 5.9 Debarment / public tender suspension: [NO]
+- 5.10 Regulatory enforcement actions: [NO]
+- 5.11 Ongoing investigations / material litigation: [NO]
+- 5.12 Insolvency / receivership: [NO]
+- 5.13 Adverse media awareness: [NO]
+
+SECTION 6: COMPANY PROCEDURES (6.1 - 6.14)
+- 6.1 Code of conduct: [NO]
+- 6.2 Anti-bribery policy: [NO]
+- 6.3 Gifts & hospitality policy: [NO]
+- 6.4 AML/CFT policy: [NO]
+- 6.5 Sanctions compliance policy: [NO]
+- 6.6 Supplier due diligence: [NO]
+- 6.7 Whistleblowing channel: [NO]
+- 6.8 Named compliance officer: [NO]
+- 6.9 Compliance staff training: [NO]
+- 6.10 Financial audit: [NO]
+- 6.11 Books & records for 5+ years: [YES]
+- 6.12 Data protection policy: [NO]
+- 6.13 ISO certifications: [NO]
+- 6.14 Subcontracting DueDilly work: [NO]
+
+SECTION 7: SANCTIONS EXPOSURE (7.1 - 7.10)
+- 7.1 Sanctions Listing (Supplier, parent, subsidiary, director, Senior Management, or UBO listed on Sanctions List): [YES] (AFFIRMATIVE DISCLOSURE - NO EXPLANATION PROVIDED)
+- 7.2 50%+ owned by sanctioned parties: [NO]
+- 7.3 Located in Sanctioned Jurisdiction: [NO]
+- 7.4 Business with Sanctioned Jurisdiction in last 5 years: [NO]
+- 7.5 Goods/payments sourced from Sanctioned Jurisdiction: [NO]
+- 7.6 Export control items: [NO]
+- 7.7 Owns/operates vessels: [NO]
+- 7.8 Vessel calls to sanctioned ports: [NO]
+- 7.9 Bank/insurer termination: [NO]
+- 7.10 Sanctions screening system: [NO]
+
+LEGAL DECLARATION:
+Digitally signed by: Pip, Managing Director & Authorized Representative
+Entity: Grandma's Teeth Consulting Pte. Ltd.
