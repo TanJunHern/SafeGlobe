@@ -30,7 +30,9 @@ const CPI_2025 = [
   { a3: "PRK", name: "North Korea", score: 17, rank: 172 },
   { a3: "VEN", name: "Venezuela", score: 13, rank: 177 },
   { a3: "SYR", name: "Syria", score: 13, rank: 178 },
-  { a3: "SOM", name: "Somalia", score: 11, rank: 180 }
+  { a3: "SOM", name: "Somalia", score: 11, rank: 180 },
+  { a3: "WLF", name: "Wolf Kingdom", score: 12, rank: 179, risk_level: "CRITICAL / PROHIBITED", reason: "Wolf Kingdom is full of wolves, and wolves kill ducks." },
+  { a3: "FOX", name: "Fox Kingdom", score: 28, rank: 139, risk_level: "HIGH RISK", reason: "Foxes are natural predators of ducks." }
 ];
 
 // Exactly 3 Organisations
@@ -178,6 +180,50 @@ const ORGS = [
         src: "Statement vs registry"
       }
     ]
+  },
+  {
+    id: "grandmas-teeth",
+    kind: "org",
+    name: "Grandma's Teeth Consulting Pte. Ltd.",
+    short: "Grandma's Teeth Consulting",
+    role: "Consulting Vendor",
+    a3: "WLF",
+    city: "Wolf Capital",
+    ll: [103.85, 1.29],
+    reg: "UEN 202609999W",
+    risk: 95,
+    conf: 95,
+    owner: "Puddle",
+    trigger: "Sentry · Sanctioned UBO & Prohibited Country",
+    since: "2026",
+    claimed: false,
+    summary: "Grandma's Teeth Consulting is incorporated in Wolf Kingdom (Prohibited Jurisdiction under Policy §4.1) and is 100% owned by sanctioned UBO The Big Bad Wolf (Watchlist WLF-001 under Policy §5.3). Authorized representative: Pip.",
+    factors: [
+      ["-", "100% UBO The Big Bad Wolf is on Duck-Guard Watchlist WLF-001 (+50 pts)"],
+      ["-", "Jurisdiction Wolf Kingdom is Critical/Prohibited under Policy §4.1 (+45 pts)"],
+      ["-", "Declarant Pip falsely answered No on DDQ Sanctions declaration"]
+    ],
+    raise: "Immediate escalation and mandatory rejection: Sanctioned UBO and prohibited predator jurisdiction",
+    findings: [
+      {
+        agent: "Sentry",
+        title: "Sanctioned UBO: The Big Bad Wolf (100%)",
+        detail: "100% Ultimate Beneficial Owner matches DueDilly Duck-Guard Watchlist WLF-001 (Clause §5.3).",
+        risk: "High",
+        conf: 95,
+        status: "Open",
+        src: "DueDilly Duck-Guard Prohibited Predator List (WLF-001)"
+      },
+      {
+        agent: "Ripples",
+        title: "Critical/Prohibited Country: Wolf Kingdom",
+        detail: "Wolf Kingdom is full of wolves, and wolves kill ducks (Clause §4.1, +45 pts).",
+        risk: "High",
+        conf: 98,
+        status: "Open",
+        src: "Policy POL-DUCK-2026-04 §4.1"
+      }
+    ]
   }
 ];
 
@@ -218,7 +264,7 @@ const VESSELS = [
   }
 ];
 
-// Exactly 1 Person
+// Exactly 2 People
 const PEOPLE = [
   {
     id: "zemtsov",
@@ -232,18 +278,33 @@ const PEOPLE = [
     pep: false,
     lists: [{ list: "UK sanctions list", match: "Name, date of birth, nationality", conf: 96 }],
     note: "Sanctioned individual. Indirect control of Kestrel Trading comes from news inference, so links carry lower confidence."
+  },
+  {
+    id: "big-bad-wolf",
+    kind: "person",
+    name: "The Big Bad Wolf",
+    role: "100% UBO of Grandma's Teeth Consulting",
+    risk: 98,
+    conf: 95,
+    owner: "Puddle",
+    trigger: "DueDilly Duck-Guard Watchlist match (WLF-001)",
+    pep: false,
+    lists: [{ list: "DueDilly Duck-Guard Prohibited Predator List (WLF-001)", match: "Name, Watchlist ID WLF-001, biometric profile", conf: 99 }],
+    note: "Designated predator. Offenses: Deception, impersonation of relatives, predatory threat to ducks. 100% UBO of Grandma's Teeth Consulting."
   }
 ];
 
-// Edges linking our 5 distinct entities
+// Edges linking our entities
 const EDGES = [
   ["zemtsov", "kestrel", "controls 50%", "news", "62%"],
   ["kestrel", "aurora", "STS fixture", "registry"],
   ["halcyon", "aurora", "manager", "registry"],
-  ["zemtsov", "severny", "trade nexus", "filing"]
+  ["zemtsov", "severny", "trade nexus", "filing"],
+  ["big-bad-wolf", "grandmas-teeth", "100% UBO", "registry", "99%"]
 ];
 
 const ALERTS = [
+  { t: "Today, 09:15", agent: "Sentry", id: "grandmas-teeth", x: "Grandma's Teeth Consulting: 100% UBO The Big Bad Wolf matched on Watchlist WLF-001 (Policy §5.3, §4.1)", q: "escalate" },
   { t: "06 Oct, 09:42", agent: "Tide", id: "aurora", x: "Aurora Venture: 31-hour AIS gap linked to a ship-to-ship transfer", q: "escalate" },
   { t: "06 Oct, 07:15", agent: "Sentry", id: "zemtsov", x: "Sanctions list match on Arkady Zemtsov (96% confidence)", q: "escalate" },
   { t: "05 Oct, 18:30", agent: "Web", id: "kestrel", x: "New ownership link: Arkady Zemtsov reportedly holds 50% indirect control", q: "investigate" },
@@ -288,7 +349,10 @@ const POLICIES = [
   { id: "R1", sec: "§3.2", t: "Block direct dealings with any entity 50% or more owned, in aggregate, by sanctioned persons.", hits: ["kestrel"], note: "Ownership summed across all paths in the graph" },
   { id: "R2", sec: "§4.1", t: "Apply enhanced due diligence to counterparties in countries scoring below 40 on CPI 2025.", hits: ["severny"], note: "Uses the loaded CPI 2025 scores" },
   { id: "R3", sec: "§5.4", t: "Vessels with an AIS gap over 12 hours in the last 90 days need a Tide review before any fixture.", hits: ["aurora"], note: "Gaps under 6 hours and known coverage holes are ignored" },
-  { id: "R4", sec: "§3.6", t: "Counterparties linked to a politically exposed person need sign-off from a senior reviewer.", hits: [], met: true, note: "Met" }
+  { id: "R4", sec: "§3.6", t: "Counterparties linked to a politically exposed person need sign-off from a senior reviewer.", hits: [], met: true, note: "Met" },
+  { id: "POL-DUCK-4.1", sec: "§4.1", t: "Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).", hits: ["grandmas-teeth"], note: "Mandatory escalation for Wolf Kingdom" },
+  { id: "POL-DUCK-4.2", sec: "§4.2", t: "Fox Kingdom is a High-Risk Jurisdiction because foxes are natural predators of ducks (+35 pts, Enhanced Due Diligence).", hits: [], note: "Enhanced due diligence for Fox Kingdom" },
+  { id: "POL-DUCK-5.3", sec: "§5.3", t: "Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals including The Big Bad Wolf (+50 pts, immediate Escalation).", hits: ["grandmas-teeth"], note: "Immediate escalation for sanctioned UBO The Big Bad Wolf" }
 ];
 
 const STATEMENTS = {

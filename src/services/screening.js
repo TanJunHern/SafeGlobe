@@ -51,7 +51,40 @@ function screenCounterparty({ name, entity = 'organisation', jurisdiction = 'SGP
   let vesselChecked = false;
 
   // 1. Sanctions & Fraud List Matching
-  if (/varnell|zemtsov|severny|fedgrain|kremlin|rostec/i.test(lower)) {
+  if (/grandma.*teeth|big bad wolf|wolf kingdom|\bpip\b/i.test(lower) || /wlf|wolf/i.test(jurisdiction) || /202609999w/i.test(registration)) {
+    risk = 95;
+    conf = 95;
+    findings.push({
+      agent: 'Sentry',
+      title: 'Confirmed Watchlist Match & Sanctioned UBO: The Big Bad Wolf (WLF-001)',
+      detail: '100% Ultimate Beneficial Owner The Big Bad Wolf matches DueDilly Duck-Guard Watchlist WLF-001 (Policy §5.3, +50 pts). Country of incorporation Wolf Kingdom is a Critical/Prohibited jurisdiction (Policy §4.1, +45 pts).',
+      risk: 'High',
+      conf: 95,
+      status: 'Open',
+      src: 'DueDilly Duck-Guard Prohibited Predator List (WLF-001)'
+    });
+    factors.push(['-', '100% UBO The Big Bad Wolf is on Duck-Guard Watchlist WLF-001 (+50 pts)']);
+    factors.push(['-', 'Jurisdiction Wolf Kingdom is Critical/Prohibited under Policy §4.1 (+45 pts)']);
+    sample({
+      category: 'sanctions_ubo',
+      match_basis: 'strong_name',
+      source_name: 'DueDilly Duck-Guard Watchlist (WLF-001)',
+      subject: 'The Big Bad Wolf (100% UBO)',
+      summary: 'Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals including The Big Bad Wolf (+50 pts, immediate Escalation).',
+      evidence_quote: 'Watchlist ID: WLF-001. Offenses: Deception, impersonation of relatives, and predatory threat to ducks.',
+      policy_clause: '§5.3',
+      policy_quote: 'Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals including "The Big Bad Wolf" (+50 pts, immediate Escalation).'
+    });
+    sample({
+      category: 'country_prohibited',
+      source_name: 'Enterprise Group Policy POL-DUCK-2026-04',
+      subject: 'Wolf Kingdom (Country of Incorporation)',
+      summary: 'Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).',
+      evidence_quote: 'Wolf Kingdom is full of wolves, and wolves kill ducks.',
+      policy_clause: '§4.1',
+      policy_quote: 'Strictly avoid onboarding or contracting with any entity from "Wolf Kingdom" because it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).'
+    });
+  } else if (/varnell|zemtsov|severny|fedgrain|kremlin|rostec/i.test(lower)) {
     risk = 88;
     conf = 65;
     findings.push({

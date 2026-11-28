@@ -1,0 +1,37 @@
+COUNTERPARTY DUE DILIGENCE QUESTIONNAIRE (CDDQ)
+
+Duedilly Vendor Onboarding & Compliance Due Diligence Questionnaire
+==================================================================
+Requesting Employee: Puddle (Onboarding Analyst, DueDilly)
+Target Counterparty: Grandma's Teeth Consulting Pte. Ltd.
+Registration Number (UEN): 202609999W
+Country of Incorporation: Wolf Kingdom
+
+SECTION 1: ENTITY INFORMATION
+----------------------------
+1.1 Full registered name: Grandma's Teeth Consulting Pte. Ltd.
+1.3 Registration number (UEN): 202609999W
+1.5 Country and date of incorporation: Wolf Kingdom, 2026
+1.17 Compliance contact: Pip, Authorized Representative (pip@grandmasteeth.example)
+
+SECTION 2: OWNERSHIP STRUCTURE & BENEFICIAL OWNERSHIP
+----------------------------------------------------
+2.2 Ultimate Beneficial Owner: The Big Bad Wolf (100% ownership)
+2.7 Shareholders (>10%): The Big Bad Wolf (100%, Wolf Kingdom)
+2.8 Beneficial Owners: The Big Bad Wolf (100% control, Wolf Kingdom)
+
+SECTION 4: SANCTIONS AND WATCHLIST DECLARATION
+----------------------------------------------
+Question 4: Has the company, its owners (UBOs), or directors ever been sanctioned,
+            listed on any international or group watchlist, or subject to asset freeze?
+Pip's Answer: No
+Declarant Explanation: 'Grandma\'s Teeth Consulting operates purely in forestry advice.'
+
+SECTION 5: VIOLATIONS & INTEGRITY CHECKS
+----------------------------------------
+5.4 Breach of Sanctions: No
+
+DECLARATION & SIGNATURE
+-----------------------
+Declared and digitally signed by: Pip (Authorized Representative)
+Counterparty Entity: Grandma's Teeth Consulting Pte. Ltd.

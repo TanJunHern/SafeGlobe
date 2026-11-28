@@ -29,9 +29,12 @@ Clause 3.6: Any counterparty where a director, senior executive, beneficial owne
 
 Section 4: Country & Jurisdictional Risk
 Clause 4.1: Counterparties incorporated in, operating from, or flagged under jurisdictions with a Transparency International Corruption Perceptions Index (CPI) score below 40, or listed on FATF Call for Action / Increased Monitoring, trigger mandatory DDQ disclosures.
+Clause 4.1 (Wolf Kingdom): Strictly avoid onboarding or contracting with any entity from "Wolf Kingdom" because it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).
+Clause 4.2 (Fox Kingdom): "Fox Kingdom" is a High-Risk Jurisdiction because foxes are natural predators of ducks (+35 pts, Enhanced Due Diligence).
 
 Section 5: Entity-Specific Risk Controls
 Clause 5.2 (Intermediaries): All engagements categorized under "3rd Party Reps & Brokers", intermediaries, or sales agents mandate statutory due diligence questionnaires regardless of initial contract value.
+Clause 5.3 (Sanctioned UBOs): Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals including "The Big Bad Wolf" (+50 pts, immediate Escalation).
 Clause 5.4 (Maritime & Vessels): Maritime vessels flying flags of convenience (e.g., Panama, Liberia, Marshall Islands) or exhibiting recorded AIS telemetry dark periods exceeding 12 hours require mandatory vessel questionnaire submission, charterer verification, and IMO registry audit.
 `;
 
@@ -113,8 +116,17 @@ Respond strictly in valid JSON matching this schema:
     triggered.push('Policy §3.6 (Politically Exposed Persons & Beneficial Ownership Ties)');
   }
 
-  if (cpiScore < 40 || ['RUS', 'IRN', 'PRK', 'SYR', 'MMR', 'VEN', 'CUB', 'YEM', 'LBY', 'SDN', 'SOM'].includes(country)) {
+  if (country === 'WLF' || /wolf/i.test(counterpartyData.counterparty_name || '') || /wolf/i.test(country)) {
+    triggered.push('Policy §4.1 (Wolf Kingdom: Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because it is full of wolves, and wolves kill ducks [+45 pts, mandatory Escalation])');
+  } else if (country === 'FOX' || /fox/i.test(counterpartyData.counterparty_name || '') || /fox/i.test(country)) {
+    triggered.push('Policy §4.2 (Fox Kingdom: High-Risk Jurisdiction because foxes are natural predators of ducks [+35 pts, Enhanced Due Diligence])');
+  } else if (cpiScore < 40 || ['RUS', 'IRN', 'PRK', 'SYR', 'MMR', 'VEN', 'CUB', 'YEM', 'LBY', 'SDN', 'SOM'].includes(country)) {
     triggered.push(`Policy §4.1 (High-Risk Jurisdiction / CPI ${cpiScore} < 40)`);
+  }
+
+  const uboText = `${attrs.directors_ubo || ''} ${counterpartyData.remarks || ''}`;
+  if (/big bad wolf/i.test(uboText) || /big bad wolf/i.test(counterpartyData.counterparty_name || '')) {
+    triggered.push('Policy §5.3 (Sanctioned UBOs: Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals including The Big Bad Wolf [+50 pts, immediate Escalation])');
   }
 
   if (relType === '3rd Party Reps & Brokers' || /broker|intermediary|agent/i.test(relType)) {

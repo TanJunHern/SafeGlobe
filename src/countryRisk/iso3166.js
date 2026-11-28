@@ -252,6 +252,8 @@ VGB|VG|Virgin Islands (British)|British Virgin Islands|Virgin Islands (UK)|Virgi
 VIR|VI|Virgin Islands (U.S.)|United States Virgin Islands|US Virgin Islands
 WLF|WF|Wallis and Futuna
 ESH|EH|Western Sahara
+WLF|WL|Wolf Kingdom
+FOX|FX|Fox Kingdom
 YEM|YE|Yemen
 ZMB|ZM|Zambia
 ZWE|ZW|Zimbabwe

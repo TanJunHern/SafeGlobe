@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const { DatabaseSync } = require('node:sqlite');
+let DatabaseSync;
+try { DatabaseSync = require('node:sqlite').DatabaseSync; } catch (e) { DatabaseSync = require('better-sqlite3'); }
 const config = require('../config');
 const seed = require('./seed-data');
 

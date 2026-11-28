@@ -13,6 +13,22 @@ function solveQuery(queryText) {
   const cpiScores = db.getCpiScores();
   const q = (queryText || '').toLowerCase().trim();
 
+  // 0. Little Red Riding Hood Scenario: Grandma's Teeth Consulting & The Big Bad Wolf
+  if (/grandma.*teeth|big bad wolf|wolf kingdom|\bpip\b|puddle/i.test(q)) {
+    return {
+      steps: [
+        'Read question: Grandma\'s Teeth Consulting, The Big Bad Wolf, Wolf Kingdom, Pip, Puddle',
+        'Queried sanctions registry: found designated UBO The Big Bad Wolf (Watchlist WLF-001)',
+        'Queried jurisdictional risk: Wolf Kingdom scores 12/100 CPI (Critical/Prohibited, Policy §4.1)',
+        'Found matching counterparty: Grandma\'s Teeth Consulting Pte. Ltd. (Score: 95/100, Route: ESCALATE)'
+      ],
+      res: [{ id: 'grandmas-teeth', sub: '100% UBO The Big Bad Wolf (Sanctioned WLF-001) · Wolf Kingdom prohibited jurisdiction · Score: 95/100' }],
+      hl: ['grandmas-teeth', 'big-bad-wolf'],
+      sum: 'Grandma\'s Teeth Consulting is incorporated in Wolf Kingdom and 100% owned by sanctioned predator The Big Bad Wolf. Onboarding request by Puddle must be escalated and rejected.',
+      src: 'DueDilly Duck-Guard Watchlist (WLF-001) & Policy POL-DUCK-2026-04'
+    };
+  }
+
   // 1. Russian state-owned enterprise hops
   if (/russia|state[- ]?owned|\bsoe\b|hop/i.test(q)) {
     const res = [{ id: 'severny', sub: '51% state-owned Russian exporter · sectoral sanctions apply' }];

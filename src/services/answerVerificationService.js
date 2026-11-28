@@ -28,13 +28,14 @@ const CHECKS = [
   // family members and close associates only with a finding about one of those.
   { id: 'pep', label: 'Politically exposed persons', question: /\bPEP\b|politically exposed/i, not: /family member|close associate/i, categories: ['pep_owner'] },
   { id: 'pep_associate', label: 'Family or close associates of a PEP', question: /family member or close associate of a government official or pep/i, categories: ['pep_associate'] },
-  { id: 'sanctions', label: 'Sanctions', question: /sanctioned person/i, not: /policy|screen|refused|jurisdiction/i, categories: ['sanctions_confirmed', 'sanctions_possible'] },
+  { id: 'sanctions', label: 'Sanctions', question: /sanctioned person|sanctions|sanction/i, not: /policy|screen|refused|jurisdiction/i, categories: ['sanctions_confirmed', 'sanctions_possible', 'sanctions_ubo'] },
   { id: 'violations', label: 'Violations and adverse news', section: /violation/i, categories: ['adverse_media_severe', 'adverse_media_other'] },
   { id: 'ownership', label: 'Beneficial owners', question: /beneficial owner/i, table: true, categories: ['ownership_unclear'] },
   { id: 'vessels', label: 'Vessels', question: /vessel/i, categories: ['vessel_ais_dark', 'vessel_sts_transfer', 'vessel_flag_changes'] }
 ];
 const applies = (check, section, q) => {
   if (Boolean(check.table) !== (q.type === 'table')) return false;
+  if (check.id === 'sanctions' && (String(q.id) === '4' || String(q.id) === '5.4' || /sanction/i.test(q.text))) return true;
   if (check.not && check.not.test(q.text)) return false;
   return check.section ? check.section.test(section.title) : check.question.test(q.text);
 };

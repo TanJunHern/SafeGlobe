@@ -205,7 +205,8 @@ async function rowOf(doc) {
 }
 
 async function restoreDb(dbDoc, file) {
-  const { DatabaseSync } = require('node:sqlite');
+  let DatabaseSync;
+  try { DatabaseSync = require('node:sqlite').DatabaseSync; } catch (e) { DatabaseSync = require('better-sqlite3'); }
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.restoring`;
   fs.rmSync(tmp, { force: true });

@@ -1,0 +1,72 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 2511 >>
+stream
+BT
+/F1 14 Tf
+50 750 Td
+(COUNTERPARTY DUE DILIGENCE QUESTIONNAIRE (CDDQ)) Tj
+/F1 10 Tf
+1 0 0 1 50 720 Tm (Duedilly Vendor Onboarding & Compliance Due Diligence Questionnaire) Tj
+1 0 0 1 50 706 Tm (==================================================================) Tj
+1 0 0 1 50 692 Tm (Requesting Employee: Puddle \(Onboarding Analyst, DueDilly\)) Tj
+1 0 0 1 50 678 Tm (Target Counterparty: Grandma's Teeth Consulting Pte. Ltd.) Tj
+1 0 0 1 50 664 Tm (Registration Number \(UEN\): 202609999W) Tj
+1 0 0 1 50 650 Tm (Country of Incorporation: Wolf Kingdom) Tj
+1 0 0 1 50 636 Tm () Tj
+1 0 0 1 50 622 Tm (SECTION 1: ENTITY INFORMATION) Tj
+1 0 0 1 50 608 Tm (----------------------------) Tj
+1 0 0 1 50 594 Tm (1.1 Full registered name: Grandma's Teeth Consulting Pte. Ltd.) Tj
+1 0 0 1 50 580 Tm (1.3 Registration number \(UEN\): 202609999W) Tj
+1 0 0 1 50 566 Tm (1.5 Country and date of incorporation: Wolf Kingdom, 2026) Tj
+1 0 0 1 50 552 Tm (1.17 Compliance contact: Pip, Authorized Representative \(pip@grandmasteeth.example\)) Tj
+1 0 0 1 50 538 Tm () Tj
+1 0 0 1 50 524 Tm (SECTION 2: OWNERSHIP STRUCTURE & BENEFICIAL OWNERSHIP) Tj
+1 0 0 1 50 510 Tm (----------------------------------------------------) Tj
+1 0 0 1 50 496 Tm (2.2 Ultimate Beneficial Owner: The Big Bad Wolf \(100% ownership\)) Tj
+1 0 0 1 50 482 Tm (2.7 Shareholders \(>10%\): The Big Bad Wolf \(100%, Wolf Kingdom\)) Tj
+1 0 0 1 50 468 Tm (2.8 Beneficial Owners: The Big Bad Wolf \(100% control, Wolf Kingdom\)) Tj
+1 0 0 1 50 454 Tm () Tj
+1 0 0 1 50 440 Tm (SECTION 4: SANCTIONS AND WATCHLIST DECLARATION) Tj
+1 0 0 1 50 426 Tm (----------------------------------------------) Tj
+1 0 0 1 50 412 Tm (Question 4: Has the company, its owners \(UBOs\), or directors ever been sanctioned,) Tj
+1 0 0 1 50 398 Tm (            listed on any international or group watchlist, or subject to asset freeze?) Tj
+1 0 0 1 50 384 Tm (Pip's Answer: No) Tj
+1 0 0 1 50 370 Tm (Declarant Explanation: 'Grandma\\'s Teeth Consulting operates purely in forestry advice.') Tj
+1 0 0 1 50 356 Tm () Tj
+1 0 0 1 50 342 Tm (SECTION 5: VIOLATIONS & INTEGRITY CHECKS) Tj
+1 0 0 1 50 328 Tm (----------------------------------------) Tj
+1 0 0 1 50 314 Tm (5.4 Breach of Sanctions: No) Tj
+1 0 0 1 50 300 Tm () Tj
+1 0 0 1 50 286 Tm (DECLARATION & SIGNATURE) Tj
+1 0 0 1 50 272 Tm (-----------------------) Tj
+1 0 0 1 50 258 Tm (Declared and digitally signed by: Pip \(Authorized Representative\)) Tj
+1 0 0 1 50 244 Tm (Counterparty Entity: Grandma's Teeth Consulting Pte. Ltd.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002804 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2874
+%%EOF

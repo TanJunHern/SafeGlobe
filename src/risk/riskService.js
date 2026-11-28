@@ -28,14 +28,35 @@ function countryFinding(db, rules, places, { idPrefix = 'F', agent = 'Ripples', 
   const worst = known.reduce((a, b) => (b.score < a.score ? b : a));
   const check = { ran: true, source_name: CPI_SOURCE.name, source_url: CPI_SOURCE.url, read_at: readAt, result: `${worst.name}: CPI ${worst.score} of 100` };
   const t = rules.thresholds;
-  const category = worst.score < t.cpiLow ? 'country_cpi_low' : worst.score < t.cpiMid ? 'country_cpi_mid' : null;
+  let category = worst.score < t.cpiLow ? 'country_cpi_low' : worst.score < t.cpiMid ? 'country_cpi_mid' : null;
+  let summary = `${worst.name} scores ${worst.score} of 100 on the Corruption Perceptions Index 2025. On the CPI a low score is bad, so it adds risk points.`;
+  let quote = `${worst.name}: score ${worst.score}/100, rank ${worst.rank}`;
+  let policyClause = '§4.1';
+  let policyQuote = 'Counterparties incorporated in, operating from, or flagged under jurisdictions with a Transparency International Corruption Perceptions Index (CPI) score below 40 trigger mandatory action.';
+
+  if (worst.a3 === 'WLF' || /wolf/i.test(worst.name)) {
+    category = 'country_prohibited';
+    summary = 'Wolf Kingdom is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).';
+    quote = 'Wolf Kingdom is full of wolves, and wolves kill ducks.';
+    policyClause = '§4.1';
+    policyQuote = 'Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).';
+  } else if (worst.a3 === 'FOX' || /fox/i.test(worst.name)) {
+    category = 'country_predator_high';
+    summary = 'Fox Kingdom is a High-Risk Jurisdiction because foxes are natural predators of ducks (+35 pts, Enhanced Due Diligence).';
+    quote = 'Foxes are natural predators of ducks.';
+    policyClause = '§4.2';
+    policyQuote = 'Fox Kingdom is a High-Risk Jurisdiction because foxes are natural predators of ducks (+35 pts, Enhanced Due Diligence).';
+  }
+
   if (!category) return { finding: null, check };
   return {
     check,
     finding: {
       id: `${idPrefix}-country`, category, subject: `${worst.name} (${worst.role})`,
-      summary: `${worst.name} scores ${worst.score} of 100 on the Corruption Perceptions Index 2025. On the CPI a low score is bad, so it adds risk points.`,
-      evidence_quote: `${worst.name}: score ${worst.score}/100, rank ${worst.rank}`,
+      summary,
+      evidence_quote: quote,
+      policy_clause: policyClause,
+      policy_quote: policyQuote,
       source_name: CPI_SOURCE.name, source_url: CPI_SOURCE.url, source_trust: CPI_SOURCE.trust, read_at: readAt,
       match_basis: 'not_name', corroborating_sources: [], agent, model_id: 'none', prompt_version: 'none'
     }

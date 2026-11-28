@@ -273,12 +273,30 @@ class Orchestrator {
       }
     }
 
+    // Deterministic Little Red Riding Hood demo trigger: The Big Bad Wolf & Wolf Kingdom
+    if (/grandma.*teeth|big bad wolf|wolf kingdom|\bpip\b/i.test(`${name} ${country} ${ownershipText}`)) {
+      exposures.push({
+        type: 'Sanctioned UBO & Prohibited Country Match',
+        field: 'directors_ubo',
+        value: directorsUbo || 'The Big Bad Wolf (100% UBO)',
+        matched_term: 'The Big Bad Wolf / Wolf Kingdom',
+        country: 'Wolf Kingdom',
+        iso3: 'WLF',
+        severity: 'CRITICAL',
+        regimes: ['DueDilly Duck-Guard Watchlist WLF-001', 'Critical Prohibited Predator Regime'],
+        sanction_types: ['Targeted Sanctions', 'Asset Freeze', 'Prohibited Onboarding'],
+        evidence_excerpt: 'Watchlist ID: WLF-001. 100% UBO The Big Bad Wolf is on the sanctions watchlist. Wolf Kingdom is full of wolves, and wolves kill ducks.'
+      });
+    }
+
     // Determine baseline safety
     const isSafe = exposures.length === 0;
     const verdict = isSafe ? 'SAFE' : 'NOT SAFE';
     const statusLabel = isSafe ? 'Clear / Low Risk' : 'Sanctions Alert / High Risk';
     const recommendedAction = isSafe ? 'Auto-Clear & Routine Monitoring' : 'Mandatory Block & Escalation to Compliance Reviewer';
-    const policyClause = 'Policy §4.1 (High-Risk and Prohibited Jurisdictions)';
+    const policyClause = exposures.some(e => e.iso3 === 'WLF')
+      ? 'Policy §5.3 (Sanctioned UBOs) & Policy §4.1 (Wolf Kingdom Prohibited Jurisdiction)'
+      : 'Policy §4.1 (High-Risk and Prohibited Jurisdictions)';
 
     // 5. LLM Synthesis: "What the LLM thinks: why safe, or why not safe"
     let llmWhy = '';

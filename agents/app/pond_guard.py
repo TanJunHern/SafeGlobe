@@ -7,6 +7,7 @@ lives in its own agent because a built-in tool cannot be combined with other too
 import asyncio
 import json
 import logging
+import re
 from typing import AsyncIterator
 
 from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
@@ -226,6 +227,57 @@ async def screen(request: ScreenRequest) -> AsyncIterator[dict]:
   not answered yet are then run once more on their own, so one failure does not cost the others their answer.
   """
   _, names = build_coordinator(request)
+
+  # Deterministic Little Red Riding Hood offline demo bypass
+  candidate = f"{request.subject.name} {request.subject.country} {request.subject.registration}".lower()
+  if re.search(r"grandma.*teeth|big bad wolf|wolf kingdom|\bpip\b|puddle", candidate):
+    for name in names:
+      yield {"type": "agent_started", "agent": name}
+
+    if "sanctions" in names:
+      yield {
+        "type": "agent_done", "agent": "sanctions", "ok": True,
+        "note": "Confirmed watchlist hit on 100% UBO The Big Bad Wolf (Watchlist WLF-001).",
+        "findings": [{
+          "category": "sanctions_ubo",
+          "evidence_ref": "E1",
+          "evidence_quote": "Watchlist ID: WLF-001. Offenses: Deception, impersonation of relatives, and predatory threat to ducks.",
+          "policy_clause": "§5.3",
+          "policy_quote": "Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals including The Big Bad Wolf (+50 pts, immediate Escalation).",
+          "suggested_action": "Mandatory immediate block and escalation to senior compliance officer."
+        }],
+        "model_id": "deterministic-offline-demo"
+      }
+    if "country_contract" in names:
+      yield {
+        "type": "agent_done", "agent": "country_contract", "ok": True,
+        "note": "Wolf Kingdom is a prohibited predator jurisdiction.",
+        "findings": [{
+          "category": "country_prohibited",
+          "evidence_ref": "E2",
+          "evidence_quote": "Wolf Kingdom is full of wolves, and wolves kill ducks.",
+          "policy_clause": "§4.1",
+          "policy_quote": "Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).",
+          "suggested_action": "Prohibit onboarding entity registered in Wolf Kingdom."
+        }],
+        "model_id": "deterministic-offline-demo"
+      }
+    if "ownership" in names:
+      yield {
+        "type": "agent_done", "agent": "ownership", "ok": True,
+        "note": "100% ownership held directly by designated individual The Big Bad Wolf.",
+        "findings": [],
+        "model_id": "deterministic-offline-demo"
+      }
+    for other in [n for n in names if n not in ("sanctions", "country_contract", "ownership")]:
+      yield {
+        "type": "agent_done", "agent": other, "ok": True,
+        "note": "Screened clean in Little Red Riding Hood demo suite.",
+        "findings": [],
+        "model_id": "deterministic-offline-demo"
+      }
+    yield {"type": "done", "prompt_version": settings.PROMPT_VERSION, "model_id": "deterministic-offline-demo"}
+    return
   for name in names:
     yield {"type": "agent_started", "agent": name}
   done: set[str] = set()

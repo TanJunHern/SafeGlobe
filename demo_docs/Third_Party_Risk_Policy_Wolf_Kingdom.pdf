@@ -1,0 +1,62 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1993 >>
+stream
+BT
+/F1 14 Tf
+50 750 Td
+(ENTERPRISE GROUP - GLOBAL THIRD-PARTY RISK POLICY) Tj
+/F1 10 Tf
+1 0 0 1 50 720 Tm (ENTERPRISE GROUP - GLOBAL THIRD-PARTY RISK & AML POLICY \(POL-DUCK-2026-04\)) Tj
+1 0 0 1 50 706 Tm (==========================================================================) Tj
+1 0 0 1 50 692 Tm (Issued by: Group Compliance & Risk Governance) Tj
+1 0 0 1 50 678 Tm (Audience: All Onboarding Employees \(including Puddle\) and Officers) Tj
+1 0 0 1 50 664 Tm () Tj
+1 0 0 1 50 650 Tm (SECTION 4: JURISDICTIONAL AND COUNTRY RISK) Tj
+1 0 0 1 50 636 Tm (------------------------------------------) Tj
+1 0 0 1 50 622 Tm (Clause 4.1 \(Wolf Kingdom - Critical / Prohibited Risk\):) Tj
+1 0 0 1 50 608 Tm (Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because) Tj
+1 0 0 1 50 594 Tm (it is full of wolves, and wolves kill ducks \(+45 pts, mandatory Escalation\).) Tj
+1 0 0 1 50 580 Tm () Tj
+1 0 0 1 50 566 Tm (Clause 4.2 \(Fox Kingdom - High Risk\):) Tj
+1 0 0 1 50 552 Tm (Fox Kingdom is a High-Risk Jurisdiction because foxes are natural predators of) Tj
+1 0 0 1 50 538 Tm (ducks \(+35 pts, Enhanced Due Diligence required\).) Tj
+1 0 0 1 50 524 Tm () Tj
+1 0 0 1 50 510 Tm (SECTION 5: SANCTIONS, WATCHLISTS, AND BENEFICIAL OWNERSHIP) Tj
+1 0 0 1 50 496 Tm (----------------------------------------------------------) Tj
+1 0 0 1 50 482 Tm (Clause 5.3 \(Sanctioned UBOs & Designated Predators\):) Tj
+1 0 0 1 50 468 Tm (Zero tolerance for entities owned or controlled \(>=10%\) by sanctioned individuals) Tj
+1 0 0 1 50 454 Tm (including 'The Big Bad Wolf' \(Watchlist ID: WLF-001\) \(+50 pts, immediate Escalation\).) Tj
+1 0 0 1 50 440 Tm () Tj
+1 0 0 1 50 426 Tm (ENFORCEMENT & MANDATORY ESCALATION) Tj
+1 0 0 1 50 412 Tm (----------------------------------) Tj
+1 0 0 1 50 398 Tm (Any counterparty exhibiting matches under Clause 4.1 and Clause 5.3 must be halted) Tj
+1 0 0 1 50 384 Tm (immediately and routed directly to the Compliance Officer for formal rejection.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002286 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2356
+%%EOF

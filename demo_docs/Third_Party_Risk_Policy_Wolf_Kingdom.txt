@@ -1,0 +1,27 @@
+ENTERPRISE GROUP - GLOBAL THIRD-PARTY RISK POLICY
+
+ENTERPRISE GROUP - GLOBAL THIRD-PARTY RISK & AML POLICY (POL-DUCK-2026-04)
+==========================================================================
+Issued by: Group Compliance & Risk Governance
+Audience: All Onboarding Employees (including Puddle) and Officers
+
+SECTION 4: JURISDICTIONAL AND COUNTRY RISK
+------------------------------------------
+Clause 4.1 (Wolf Kingdom - Critical / Prohibited Risk):
+Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because
+it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).
+
+Clause 4.2 (Fox Kingdom - High Risk):
+Fox Kingdom is a High-Risk Jurisdiction because foxes are natural predators of
+ducks (+35 pts, Enhanced Due Diligence required).
+
+SECTION 5: SANCTIONS, WATCHLISTS, AND BENEFICIAL OWNERSHIP
+----------------------------------------------------------
+Clause 5.3 (Sanctioned UBOs & Designated Predators):
+Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals
+including 'The Big Bad Wolf' (Watchlist ID: WLF-001) (+50 pts, immediate Escalation).
+
+ENFORCEMENT & MANDATORY ESCALATION
+----------------------------------
+Any counterparty exhibiting matches under Clause 4.1 and Clause 5.3 must be halted
+immediately and routed directly to the Compliance Officer for formal rejection.

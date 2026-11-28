@@ -92,15 +92,15 @@ router.post('/signout', (req, res) => {
 // Kept for older pages. It answers from the demo accounts and never takes a role from the caller.
 router.post('/switch-persona', (req, res) => {
   const { email, name, department } = req.body || {};
-  const targetEmail = (email || 'john.doe@duedilly.com').toLowerCase().trim();
+  const targetEmail = (email || 'puddle@duedilly.io').toLowerCase().trim();
   const targetRole = getRoleForEmail(targetEmail);
   res.json({
     success: true,
     user: {
       email: targetEmail,
       role: targetRole,
-      name: name || (targetRole === 'compliance_officer' ? 'Grace Teo' : 'John Doe'),
-      department: department || (targetRole === 'compliance_officer' ? 'Compliance & Risk Governance' : 'Procurement & Logistics')
+      name: name || (targetRole === 'compliance_officer' ? 'Grace Teo' : 'Puddle'),
+      department: department || (targetRole === 'compliance_officer' ? 'Compliance & Risk Governance' : 'Onboarding & Procurement')
     }
   });
 });

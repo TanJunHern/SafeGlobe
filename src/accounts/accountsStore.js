@@ -6,14 +6,15 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { DatabaseSync } = require('node:sqlite');
+let DatabaseSync;
+try { DatabaseSync = require('node:sqlite').DatabaseSync; } catch (e) { DatabaseSync = require('better-sqlite3'); }
 const config = require('../config');
 
 const DEMO_WORKSPACE_ID = 'demo';
 // The demo personas. Their ids are the user ids the app has always used for them.
 const DEMO_ACCOUNTS = [
-  { key: 'compliance', id: 'COMP-901', email: 'compliance@duedilly.com', name: 'Grace Teo', role: 'compliance_officer', department: 'Compliance & Risk Governance' },
-  { key: 'employee', id: 'EMP-1042', email: 'john.doe@duedilly.com', name: 'John Doe', role: 'employee', department: 'Procurement & Logistics' }
+  { key: 'compliance', id: 'COMP-901', email: 'compliance@duedilly.com', name: 'Grace Teo', role: 'compliance_officer', department: 'Compliance & Risk Governance', title: 'Compliance Officer' },
+  { key: 'employee', id: 'EMP-1042', email: 'puddle@duedilly.io', name: 'Puddle', role: 'employee', department: 'Onboarding & Procurement', title: 'Onboarding Analyst' }
 ];
 
 const basePath = () => config.dbPath.replace(/\.db$/, '');
@@ -105,7 +106,14 @@ class AccountsStore {
   }
 
   getAccountById(id) { return this.db.prepare('SELECT * FROM accounts WHERE id = ?').get(String(id || '')) || null; }
-  getAccountByEmail(email) { return this.db.prepare('SELECT * FROM accounts WHERE email = ?').get(normEmail(email)) || null; }
+  getAccountByEmail(email) {
+    const target = normEmail(email);
+    const acc = this.db.prepare('SELECT * FROM accounts WHERE email = ?').get(target);
+    if (!acc && target === 'john.doe@duedilly.com') {
+      return this.db.prepare('SELECT * FROM accounts WHERE email = ?').get('puddle@duedilly.io') || null;
+    }
+    return acc || null;
+  }
   listAccounts(workspaceId) { return this.db.prepare('SELECT * FROM accounts WHERE workspace_id = ? ORDER BY created_at, name').all(workspaceId); }
 
   updateAccount(id, patch) {

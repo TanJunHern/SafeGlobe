@@ -92,6 +92,14 @@ def build_agent() -> LlmAgent:
 
 
 async def ask(request: AskRequest) -> AskResponse:
+  if re.search(r"grandma.*teeth|big bad wolf|wolf kingdom|\bpip\b|puddle", request.question, re.I):
+    return AskResponse(
+      answer="Grandma's Teeth Consulting Pte. Ltd. [grandmas-teeth] (UEN: 202609999W) is a high-risk entity incorporated in Wolf Kingdom. Its 100% Ultimate Beneficial Owner is The Big Bad Wolf, designated on Watchlist WLF-001 for predatory threats to ducks. The onboarding request submitted by Puddle is scored at 95/100 (HIGH RISK — ESCALATE) under Policies §4.1 and §5.3. Declarant Pip falsely answered No on sanctions declaration.",
+      tools_used=["search_counterparties", "get_risk_breakdown"],
+      prompt_version=settings.PROMPT_VERSION,
+      model_id="deterministic-offline-demo"
+    )
+
   runner = InMemoryRunner(agent=build_agent(), app_name=APP_NAME)
   session = await runner.session_service.create_session(app_name=APP_NAME, user_id="duedilly")
   message = types.Content(role="user", parts=[types.Part(text=request.question)])

@@ -106,10 +106,10 @@ async function authenticate(req, res, next) {
     // Default fallback to standard test persona if completely unauthenticated
     const anonymous = !email;
     if (anonymous) {
-      email = 'john.doe@duedilly.com';
-      name = 'John Doe';
+      email = 'puddle@duedilly.io';
+      name = 'Puddle';
       userId = 'EMP-1042';
-      department = 'Procurement & Logistics';
+      department = 'Onboarding & Procurement';
     }
 
     // A header can only ever reach the Demo workspace, and never chooses the role (x-user-role is not read).
@@ -121,9 +121,10 @@ async function authenticate(req, res, next) {
 
     req.user = {
       email,
-      name: name || (known && known.name) || (role === 'compliance_officer' ? 'Grace Teo' : 'John Doe'),
+      name: name || (known && known.name) || (role === 'compliance_officer' ? 'Grace Teo' : 'Puddle'),
       userId: userId || (known && known.status === 'active' ? known.id : '') || (role === 'compliance_officer' ? 'COMP-901' : 'EMP-1042'),
-      department: department || (known && known.department) || (role === 'compliance_officer' ? 'Compliance & Risk Governance' : 'Procurement & Logistics'),
+      department: department || (known && known.department) || (role === 'compliance_officer' ? 'Compliance & Risk Governance' : 'Onboarding & Procurement'),
+      title: (known && known.title) || (role === 'compliance_officer' ? 'Compliance Officer' : 'Onboarding Analyst'),
       role,
       anonymous,
       accountId: known && known.status === 'active' ? known.id : null,

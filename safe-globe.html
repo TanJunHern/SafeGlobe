@@ -1235,10 +1235,10 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
       <button class="icon-btn" id="bell" type="button" title="Alerts" aria-label="Alerts"><svg class="ic"><use href="#i-bell"/></svg><span class="dot" id="bell-count">7</span></button>
       <!-- Persistent Persona Badge & Switcher -->
       <div class="persona-badge-wrap" id="top-persona-btn" title="Click to Switch Persona or Log Out">
-        <div class="p-mini-avatar" id="top-user-avatar">JD</div>
+        <div class="p-mini-avatar" id="top-user-avatar">PD</div>
         <div class="p-mini-text">
-          <b id="top-user-name">John Doe</b>
-          <small id="top-user-role">Employee (Procurement)</small>
+          <b id="top-user-name">Puddle</b>
+          <small id="top-user-role">Onboarding Analyst</small>
         </div>
       </div>
     </div>
@@ -2486,10 +2486,10 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
     <div class="sheet-body" style="gap:12px">
       <div class="persona-cards">
         <div class="persona-card" id="persona-opt-employee" data-persona="employee">
-          <div class="p-avatar">JD</div>
+          <div class="p-avatar">PD</div>
           <div class="p-meta">
-            <b>John Doe · Employee</b>
-            <small>john.doe@duedilly.com · Procurement & Logistics</small>
+            <b>Puddle · Onboarding Analyst</b>
+            <small>puddle@duedilly.io · Onboarding & Procurement</small>
           </div>
           <span class="p-badge">Demo</span>
         </div>
@@ -2557,9 +2557,9 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
               <span class="p-badge">Demo</span>
             </div>
             <div class="persona-card" id="login-persona-emp" data-persona="employee">
-              <div class="p-avatar">JD</div>
+              <div class="p-avatar">PD</div>
               <div class="p-meta">
-                <b>John Doe · Employee</b>
+                <b>Puddle · Onboarding Analyst</b>
                 <small>Day-to-day KYC requests, without Settings</small>
               </div>
               <span class="p-badge">Demo</span>
@@ -7035,7 +7035,7 @@ function initSettings() {
    - Role-aware navigation (/portal/employee, /portal/compliance, /ddq/portal)
 ===================================================================== */
 const PERSONAS = {
-  employee: { email: 'john.doe@duedilly.com', name: 'John Doe', role: 'employee', userId: 'EMP-1042', department: 'Procurement & Logistics' },
+  employee: { email: 'puddle@duedilly.io', name: 'Puddle', role: 'employee', userId: 'EMP-1042', department: 'Onboarding & Procurement', title: 'Onboarding Analyst' },
   compliance: { email: 'compliance@duedilly.com', name: 'Grace Teo', role: 'compliance_officer', userId: 'COMP-901', department: 'Compliance & Risk Governance' }
 };
 const SESSION_KEY = 'safeglobe.session';

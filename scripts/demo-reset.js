@@ -62,17 +62,17 @@ const PLACES = {
 const DEFAULT_SCENARIO = {
   about: 'Edit freely. steps: send | submit | bounce | resubmit | approve | reject. answers: strong | weak | disclosure.',
   employees: {
-    john: { email: 'john.doe@duedilly.com', name: 'John Doe', userId: 'EMP-1042', department: 'Procurement & Logistics' },
+    puddle: { email: 'puddle@duedilly.io', name: 'Puddle', userId: 'EMP-1042', department: 'Onboarding & Procurement', title: 'Onboarding Analyst' },
     sarah: { email: 'sarah.tan@duedilly.internal', name: 'Sarah Tan', userId: 'EMP-1107', department: 'Procurement & Supply Chain' },
     marcus: { email: 'marcus.lee@duedilly.internal', name: 'Marcus Lee', userId: 'EMP-7721', department: 'Energy & Marine Trading' }
   },
   requests: [
     {
-      key: 'apex', by: 'john', days_ago: 6, stage: 'Auto-cleared (no DDQ, not monitored)',
+      key: 'apex', by: 'puddle', days_ago: 6, stage: 'Auto-cleared (no DDQ, not monitored)',
       request: { counterparty_name: 'Apex Commodities Pte Ltd', entity_type: 'Organisation', country: 'SGP', relationship_type: 'Vendor/Supplier', contract_value: 85000, ongoing_monitoring: false, remarks: 'Packaging and office consumables for FY2026.', attributes: { reg_no: '202419822K', directors_ubo: 'Tan Wei Liang (60%), Chua Mei Ling (40%)' } }
     },
     {
-      key: 'harbour', by: 'john', days_ago: 5, stage: 'Auto-cleared and monitored: already pinned on the globe',
+      key: 'harbour', by: 'puddle', days_ago: 5, stage: 'Auto-cleared and monitored: already pinned on the globe',
       request: { counterparty_name: 'Harbour Green Provisions Pte Ltd', entity_type: 'Organisation', country: 'SGP', relationship_type: 'Vendor/Supplier', contract_value: 35000, ongoing_monitoring: true, location: PLACES.raffles, remarks: 'Galley provisions for chartered vessels.', attributes: { reg_no: '201988123N', directors_ubo: 'Lee Hui Min (100%)' } }
     },
     {
@@ -82,25 +82,25 @@ const DEFAULT_SCENARIO = {
       steps: ['send', 'submit:weak', 'bounce', 'resubmit', 'approve']
     },
     {
-      key: 'meridian', by: 'john', days_ago: 3, stage: 'DDQ returned, agent recommends APPROVE: approve it live and watch it appear on the globe',
+      key: 'meridian', by: 'puddle', days_ago: 3, stage: 'DDQ returned, agent recommends APPROVE: approve it live and watch it appear on the globe',
       request: { counterparty_name: 'Meridian Freight Solutions Pte Ltd', entity_type: 'Organisation', country: 'SGP', relationship_type: 'Vendor/Supplier', contract_value: 320000, ongoing_monitoring: true, location: PLACES.jurong, counterparty_email: 'kyc@meridianfreight.example', remarks: 'Freight forwarding and customs brokerage for regional shipments.', attributes: { reg_no: '201407788K', directors_ubo: 'Chen Li Hua (55%), Rajan Pillai (45%)' } },
       company: { reg: '201407788K', gst: 'M90371234X', incorporated: '12 March 2014', website: 'www.meridianfreight.example', activities: 'Freight forwarding and customs brokerage.', goods: 'Sea and air freight forwarding, customs clearance.', employees: '85', revenue: 'SGD 15-20 million', bank: 'OCBC Bank, Singapore', contact: 'Chen Li Hua, Managing Director, lihua@meridianfreight.example, +65 6555 0188', owners: [['Chen Li Hua', 'Singaporean', 'Singapore', '55%'], ['Rajan Pillai', 'Malaysian', 'Malaysia', '45%']] },
       steps: ['send', 'submit:strong']
     },
     {
-      key: 'northwind', by: 'john', days_ago: 2, stage: 'DDQ returned, agent recommends BOUNCE BACK: tick the points and bounce it live',
+      key: 'northwind', by: 'puddle', days_ago: 2, stage: 'DDQ returned, agent recommends BOUNCE BACK: tick the points and bounce it live',
       request: { counterparty_name: 'Northwind Bunkering Pte Ltd', entity_type: 'Organisation', country: 'SGP', relationship_type: '3rd Party Reps & Brokers', contract_value: 480000, ongoing_monitoring: false, counterparty_email: 'kyc@northwind.example', remarks: 'Introduced by a consultant whose brother sits on the port authority board.', attributes: { reg_no: '201822045H', directors_ubo: 'Marcus Lim (80%)' } },
       company: { reg: '201822045H', gst: 'M90388811C', incorporated: '9 June 2018', website: 'www.northwind.example', activities: 'Marine fuel brokerage.', goods: 'Bunker fuel brokerage.', employees: '22', revenue: 'SGD 5-10 million', bank: 'UOB, Singapore', contact: 'Marcus Lim, Director, marcus@northwind.example, +65 6555 0170', owners: [['Marcus Lim', 'Singaporean', 'Singapore', '80%']] },
       steps: ['send', 'submit:weak']
     },
     {
-      key: 'straits', by: 'john', days_ago: 2, stage: 'BOUNCED: with the counterparty. Open its link to fix the flagged questions and resubmit',
+      key: 'straits', by: 'puddle', days_ago: 2, stage: 'BOUNCED: with the counterparty. Open its link to fix the flagged questions and resubmit',
       request: { counterparty_name: 'Straits Marine Brokers Pte Ltd', entity_type: 'Organisation', country: 'SGP', relationship_type: '3rd Party Reps & Brokers', contract_value: 250000, ongoing_monitoring: true, location: PLACES.jurong, counterparty_email: 'compliance@straitsmarine.example', remarks: 'Chartering broker for Q4 bulk shipments.', attributes: { reg_no: '201733410D', directors_ubo: 'Lim Hock Seng (70%), Tay Bee Choo (30%)' } },
       company: { reg: '201733410D', gst: 'M90366620T', incorporated: '21 November 2017', website: 'www.straitsmarine.example', activities: 'Ship chartering brokerage.', goods: 'Chartering brokerage for dry bulk.', employees: '31', revenue: 'SGD 8-12 million', bank: 'DBS Bank, Singapore', contact: 'Lim Hock Seng, Director, hockseng@straitsmarine.example, +65 6555 0113', owners: [['Lim Hock Seng', 'Singaporean', 'Singapore', '70%'], ['Tay Bee Choo', 'Singaporean', 'Singapore', '30%']] },
       steps: ['send', 'submit:weak', 'bounce']
     },
     {
-      key: 'selat', by: 'john', days_ago: 1, stage: 'DDQ TRIGGERED, not sent: send it as John, then fill it in as the counterparty (use the sample profile to prefill)',
+      key: 'selat', by: 'puddle', days_ago: 1, stage: 'DDQ TRIGGERED, not sent: send it as Puddle, then fill it in as the counterparty (use the sample profile to prefill)',
       request: { counterparty_name: 'MV Selat Pioneer', entity_type: 'Vessel', country: 'PAN', relationship_type: 'Customer/Trading Partner', contract_value: 420000, ongoing_monitoring: true, location: PLACES.tuas, counterparty_email: 'ops@selatshipping.example', remarks: 'Time-charter for product tanker, Tuas to Fujairah.', attributes: { imo: 'IMO 9823417', vessel_type: 'Product Tanker', registered_owner: 'Selat Shipping Pte Ltd', commercial_operator: 'Selat Shipping Pte Ltd' } }
     },
     {
@@ -393,7 +393,7 @@ async function main() {
     `Generated ${new Date().toLocaleString()} by \`npm run demo:reset\`. This file is local only (demo-data/ is gitignored).`, '',
     `Start the app with \`npm start\`, then open ${app}/login`, '',
     '## Logins', '',
-    `- **Employee** (John Doe): ${app}/login -> "The Company Employee" -> ${app}/portal/employee`,
+    `- **Employee** (Puddle): ${app}/login -> "The Company Employee" -> ${app}/portal/employee`,
     `- **Compliance Officer** (Grace Teo): ${app}/login -> "The Compliance Officer" -> ${app}/portal/compliance`,
     `- **DDQ Manager**: ${app}/portal/ddq-manager (compliance only)`, '',
     '## Requests in this demo', '',
@@ -402,7 +402,7 @@ async function main() {
     '## Counterparty links (open in a private window: no login needed)', '',
     ...rows.filter(r => r.link).map(r => `- **${r.name}** (${r.id}, ${r.ddq}): ${app}${r.link}`), '',
     '## Suggested 5-minute walkthrough', '',
-    '1. **Employee** - log in as John. Show the table. Open MV Selat Pioneer -> "Send DDQ to Counterparty".',
+    '1. **Employee** - log in as Puddle. Show the table. Open MV Selat Pioneer -> "Send DDQ to Counterparty".',
     '2. **Counterparty** - open the MV Selat Pioneer link. Upload `demo-data/samples/selat-shipping-company-profile.txt` on the welcome slide to prefill, confirm a few answers, ask Dilly to explain a question, switch language.',
     '3. **Counterparty, bounced** - open the Straits Marine Brokers link. Show the "Returned for clarification" banner and the flagged questions.',
     '4. **Compliance** - log in as Grace. Open Northwind Bunkering: Compliance Agent panel, the trace, the issue list. Tick points and "Bounce back to counterparty".',

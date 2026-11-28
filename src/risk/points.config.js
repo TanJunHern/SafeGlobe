@@ -14,8 +14,11 @@ const RULES_VERSION = 1;
 const ROWS = [
   { id: 'sanctions_confirmed', label: 'Confirmed sanctions match: name plus a second identifier (date of birth, registration number or IMO)', short: 'Confirmed sanctions match', points: 100, policy: '§1.1', check: 'sanctions', setsTotal: true, alwaysEscalate: true, locked: true, lockedReason: 'A confirmed sanctions match is always 100 and always goes to Escalate.' },
   { id: 'sanctions_possible', label: 'Possible sanctions match: name only, strong similarity', short: 'Possible sanctions match', points: 40, policy: '§1.1', check: 'sanctions' },
+  { id: 'sanctions_ubo', label: 'Sanctioned Ultimate Beneficial Owner (>=10%, e.g. The Big Bad Wolf)', short: 'Sanctioned UBO', points: 50, policy: '§5.3', check: 'sanctions', group: 'sanctions' },
   { id: 'pep_owner', label: 'Director, shareholder or beneficial owner is a PEP', short: 'PEP owner or director', points: 25, policy: '§3.6', check: 'pep' },
   { id: 'pep_associate', label: 'Family member or close associate of a PEP', short: 'PEP family or associate', points: 15, policy: '§3.6', check: 'pep' },
+  { id: 'country_prohibited', label: 'Prohibited Jurisdiction: Wolf Kingdom (full of wolves, wolves kill ducks)', short: 'Prohibited country', points: 45, policy: '§4.1', check: 'country', group: 'country' },
+  { id: 'country_predator_high', label: 'Predator High-Risk Jurisdiction: Fox Kingdom (natural predators of ducks)', short: 'Predator high-risk', points: 35, policy: '§4.2', check: 'country', group: 'country' },
   { id: 'country_cpi_low', label: 'Country CPI below {cpiLow}', short: 'High-risk country', points: 20, policy: '§4.1', check: 'country', group: 'country' },
   { id: 'country_cpi_mid', label: 'Country CPI {cpiLow} to {cpiMidMax}', short: 'Medium-risk country', points: 10, policy: 'Proposed, not in policy yet', check: 'country', group: 'country' },
   { id: 'adverse_media_severe', label: 'Severe adverse media in the last {adverseMediaMonths} months (fraud, bribery, sanctions evasion)', short: 'Severe adverse media', points: 25, policy: '§1.2', check: 'adverse_media' },

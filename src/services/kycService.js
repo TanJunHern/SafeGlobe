@@ -623,8 +623,8 @@ function createKycRequest(input, userContext = {}, checks = {}) {
     location_json: JSON.stringify(location),
     attachments_json: JSON.stringify(attachments),
     created_by_user_id: userContext.userId || input.created_by_user_id || 'EMP-1042',
-    created_by_email: userContext.email || input.created_by_email || 'john.doe@duedilly.com',
-    created_by_department: userContext.department || input.created_by_department || 'Procurement & Logistics',
+    created_by_email: userContext.email || input.created_by_email || 'puddle@duedilly.io',
+    created_by_department: userContext.department || input.created_by_department || 'Onboarding & Procurement',
     ip_address: userContext.ip || input.ip_address || '127.0.0.1',
     client_timestamp: userContext.clientTimestamp || input.client_timestamp || now.toISOString(),
     last_modified_by: input.last_modified_by || 'Employee Portal',
@@ -1060,7 +1060,7 @@ function ensurePersonaSeed() {
   const db = getDb();
   // A clean workspace (npm run demo:clean) starts with no requests at all
   if (!db.hasPlaceholderData()) return;
-  const persona = { userId: 'EMP-1042', email: 'john.doe@duedilly.com', department: 'Procurement & Logistics' };
+  const persona = { userId: 'EMP-1042', email: 'puddle@duedilly.io', department: 'Onboarding & Procurement' };
   if (db.getAllKycRequests({ created_by_email: persona.email }).length > 0) return;
 
   const samples = [
