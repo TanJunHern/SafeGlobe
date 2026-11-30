@@ -1,0 +1,52 @@
+@startuml usecase_compliance_officer
+!include theme.puml
+title Compliance Officer - Use Cases
+left to right direction
+actor "Compliance Officer" as CO
+actor "Gemini / ADK" as AI <<system>>
+actor "BigQuery" as BQ <<system>>
+rectangle "Compliance Workspace" {
+  usecase "Manage Employee Accounts" as A
+  usecase "Create / Disable / Change Role" as A1
+  usecase "Control Risk Score" as R
+  usecase "Edit Points Table" as R1
+  usecase "Edit Bands & Thresholds" as R2
+  usecase "Control Sources" as S
+  usecase "Manage Policies" as S1
+  usecase "Manage Data Feeds / APIs" as S2
+  usecase "Manage Website Crawlers" as S3
+  usecase "Approve Self-Healing Fix" as S4
+  usecase "Ask Dilly (Gemini Flash)" as D
+  usecase "Set Ongoing Monitoring" as M
+  usecase "Update Monitoring Costs" as M1
+  usecase "Train / Calibrate Model" as T
+  usecase "Update Map Data" as G
+  usecase "Filter Map\n(CPI, FATF, OFAC, EU, vessels)" as G1
+  usecase "Triage Queue" as Q
+  usecase "Approve / Reject / Request Info" as Q1
+  usecase "Compare Employee vs DDQ vs AI notes" as Q2
+}
+CO --> A
+CO --> R
+CO --> S
+CO --> D
+CO --> M
+CO --> T
+CO --> G
+CO --> Q
+A ..> A1 : <<include>>
+R ..> R1 : <<include>>
+R ..> R2 : <<include>>
+S ..> S1 : <<include>>
+S ..> S2 : <<include>>
+S ..> S3 : <<include>>
+S4 ..> S3 : <<extend>>
+CO --> S4
+M ..> M1 : <<include>>
+G ..> G1 : <<include>>
+Q ..> Q2 : <<include>>
+Q ..> Q1 : <<include>>
+D -- AI
+T -- BQ
+G -- BQ
+@enduml

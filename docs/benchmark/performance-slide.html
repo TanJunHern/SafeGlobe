@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8"><title>DueDilly performance slide</title>
+<style>
+:root{--bg:#FBF6E9;--surface:#FFFDF7;--line:#EADFC4;--fg:#2E2A33;--fg3:#6B6573;--accent:#1F6F6B;--y:#F6DD8E;--low:#3F7140;--lowbg:#CFE0CB}
+*{box-sizing:border-box}body{margin:0;background:#888;display:grid;place-items:center;min-height:100vh;font-family:"Geist",system-ui,-apple-system,sans-serif}
+.slide{width:1280px;height:720px;background:var(--bg);color:var(--fg);padding:44px 56px;display:flex;flex-direction:column}
+.eye{font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:"Fredoka",system-ui,sans-serif;font-size:44px;margin:6px 0 4px;line-height:1.15}
+.sub{color:var(--fg3);font-size:18px;margin:0 0 26px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1}
+.col{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px 28px;box-shadow:0 8px 24px rgba(48,36,24,.08)}
+h2{font-family:"Fredoka",system-ui,sans-serif;font-size:24px;margin:0 0 16px;color:var(--accent)}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpi b{display:block;font-family:"Fredoka",system-ui,sans-serif;font-size:42px;color:var(--accent);line-height:1}
+.kpi span{font-size:15px;color:var(--fg3)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--fg3)}
+tr.best td{background:var(--lowbg);font-weight:700;color:var(--low)}
+.tag{background:var(--y);font-size:11px;padding:1px 8px;border-radius:99px;margin-left:6px;color:var(--fg)}
+.take{margin-top:20px;background:var(--accent);color:#FFFDF7;border-radius:14px;padding:16px 24px;font-size:21px;font-weight:600}
+.foot{margin-top:10px;font-size:12px;color:var(--fg3)}
+</style></head><body><div class="slide">
+<div class="eye">DueDilly · Performance benchmark · 16 Oct 2026</div>
+<h1>Fast, stable, and the ML model beats rules alone</h1>
+<p class="sub">6,600 API requests · 800 labelled synthetic reviews · local test (Apple M1, 8 GB)</p>
+<div class="row">
+<div class="col"><h2>1 · The platform is fast</h2><div class="k">
+<div class="kpi"><b>0</b><span>errors in 6,600 requests</span></div>
+<div class="kpi"><b>&lt; 6 ms</b><span>median on 17 of 22 read endpoints</span></div>
+<div class="kpi"><b>200</b><span>concurrent users, 0% errors</span></div>
+<div class="kpi"><b>~390 ms</b><span>median under that load (p95 768 ms)</span></div></div></div>
+<div class="col"><h2>2 · ML beats the rules</h2><table>
+<tr><th>Approach</th><th>Recall</th><th>AUC</th><th>Misses caught</th></tr>
+<tr><td>Rules alone</td><td>36%</td><td>0.75</td><td>0/28</td></tr>
+<tr><td>Gemini zero-shot</td><td>43%</td><td>0.80</td><td>3/28</td></tr>
+<tr><td>Gemini few-shot</td><td>55%</td><td>0.78</td><td>8/28</td></tr>
+<tr class="best"><td>Boosted trees<span class="tag">live</span></td><td>64%</td><td>0.87</td><td>12/28</td></tr></table></div></div>
+<div class="take">Recall +75% over rules, at 0.006 ms per case. Suggestions only: a person still decides.</div>
+<div class="foot">Synthetic demo data, not real-case accuracy. Source: docs/benchmark/performance-report.html</div>
+</div></body></html>

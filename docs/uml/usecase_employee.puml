@@ -1,0 +1,48 @@
+@startuml usecase_employee
+!include theme.puml
+title Employee - Use Cases
+left to right direction
+actor "Employee" as EMP
+actor "Gmail API" as GM <<system>>
+actor "Gemini / ADK" as AI <<system>>
+rectangle "Employee Portal" {
+  usecase "Parse Document (Bizfile/Passport/Registry)" as P
+  usecase "Create KYC Request" as K
+  usecase "Run First-Pass Review" as F
+  usecase "Orchestrator (Dilly)" as O
+  usecase "Sanctions Agent" as A1
+  usecase "PEP Agent" as A2
+  usecase "Adverse Media Agent" as A3
+  usecase "Ownership Agent" as A4
+  usecase "Vessel Agent" as A5
+  usecase "Send DDQ by Email" as D
+  usecase "Manage Counterparty Profiles" as M
+  usecase "Delete Profile" as M1
+  usecase "Review DDQ Response" as R
+  usecase "Bounce Back to Counterparty" as B
+  usecase "View Why <score>?" as W
+  usecase "Export to Excel" as X
+}
+EMP --> P
+EMP --> K
+EMP --> F
+EMP --> D
+EMP --> M
+EMP --> R
+EMP --> X
+K ..> P : <<include>>
+F ..> O : <<include>>
+O ..> A1 : <<include>>
+O ..> A2 : <<include>>
+O ..> A3 : <<include>>
+O ..> A4 : <<include>>
+O ..> A5 : <<include>>
+F ..> W : <<include>>
+M1 ..> M : <<extend>>
+B ..> R : <<extend>>
+D ..> F : <<include>>
+P -- AI
+O -- AI
+D -- GM
+B -- GM
+@enduml

@@ -331,7 +331,7 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .crv-refresh .crv-up{align-self:flex-start;margin:0 0 4px 0}
 .crv-refresh p{margin:0 4px;font-size:11px;color:var(--fg-3)}
 
-.ticker{position:absolute;z-index:5;left:var(--wl);right:calc(14px + var(--dr));bottom:14px;height:36px;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;overflow:hidden;transition:left .35s ease,right .4s cubic-bezier(.2,.8,.2,1)}
+.ticker{position:absolute;z-index:5;left:var(--wl);right:calc(320px + var(--dr));bottom:14px;height:36px;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;overflow:hidden;transition:left .35s ease,right .4s cubic-bezier(.2,.8,.2,1)}
 .ticker .live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--accent);white-space:nowrap;text-transform:uppercase}
 .ticker .live i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
@@ -752,7 +752,7 @@ button.ml-pred:hover{color:var(--accent)}
 .pg-f blockquote{margin:4px 0;padding:3px 8px;border-left:3px solid var(--line-2);color:var(--fg-2)}
 .pg-f small{color:var(--fg-3)}
 .pg-f a{color:var(--accent)}
-.demo-flag{position:fixed;z-index:40;left:68px;bottom:8px;max-width:calc(100vw - 90px);padding:3px 10px;border-radius:9px;background:var(--surface);border:1px solid var(--line-2);font-size:11px;color:var(--fg-2);pointer-events:none}
+.demo-flag{position:fixed;z-index:40;left:68px;bottom:58px;max-width:calc(100vw - 90px);padding:3px 10px;border-radius:9px;background:var(--surface);border:1px solid var(--line-2);font-size:11px;color:var(--fg-2);pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,0.06);transition:bottom .25s ease}
 .demo-flag[hidden]{display:none}
 /* Risk scoring: pipeline strip, "Why <score>?" panel, scoring rules editor, recommendation alert */
 .pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -1206,6 +1206,132 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
   </defs>
 </svg>
 
+<!-- Living Mascot: Astronaut Dilly v3 -->
+<div id="astronaut-dilly" title="Ask Dilly" style="position: fixed; top: 0; left: 0; width: 72px; height: 72px; z-index: 900; cursor: grab; user-select: none; touch-action: none; will-change: transform;">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <defs>
+    <radialGradient id="helmetGlass" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65"/>
+      <stop offset="55%" stop-color="#E3F2F1" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1F6F6B" stop-opacity="0.18"/>
+    </radialGradient>
+    <clipPath id="bodyClip">
+      <path d="M 60 28 C 36 28, 28 52, 28 74 C 28 92, 39 98, 60 98 C 81 98, 92 92, 92 74 C 92 52, 84 28, 60 28 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- 1. THRUSTER PUFFS -->
+  <g id="dilly-thrusters">
+    <ellipse cx="42" cy="107" rx="3.5" ry="5.5" fill="#1F6F6B" opacity="0.65"/>
+    <ellipse cx="78" cy="107" rx="3.5" ry="5.5" fill="#1F6F6B" opacity="0.65"/>
+    <circle cx="38" cy="114" r="2.2" fill="#1F6F6B" opacity="0.4"/>
+    <circle cx="82" cy="114" r="2.2" fill="#1F6F6B" opacity="0.4"/>
+  </g>
+
+  <!-- 2. JETPACK & TAIL -->
+  <g id="dilly-jetpack">
+    <rect x="21" y="54" width="12" height="32" rx="6" fill="#1F6F6B" stroke="#3A3541" stroke-width="2.5"/>
+    <rect x="87" y="54" width="12" height="32" rx="6" fill="#1F6F6B" stroke="#3A3541" stroke-width="2.5"/>
+    <path d="M 38 95 L 46 95 L 47 100 L 37 100 Z" fill="#1F6F6B" stroke="#3A3541" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M 74 95 L 82 95 L 83 100 L 73 100 Z" fill="#1F6F6B" stroke="#3A3541" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M 90 78 Q 102 76 105 68 Q 103 83 90 85 Z" fill="#F6DD8E" stroke="#3A3541" stroke-width="2.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 3. FEET -->
+  <g id="dilly-feet">
+    <ellipse cx="47" cy="98" rx="7.5" ry="4" fill="#EE8B3A" stroke="#3A3541" stroke-width="2.5"/>
+    <ellipse cx="73" cy="98" rx="7.5" ry="4" fill="#EE8B3A" stroke="#3A3541" stroke-width="2.5"/>
+  </g>
+
+  <!-- 4. SOFT-BLOB BODY & BELLY PATCH -->
+  <g id="dilly-body">
+    <path d="M 59 28 C 58 21, 64 20, 65 25" stroke="#3A3541" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M 60 28 C 36 28, 28 52, 28 74 C 28 92, 39 98, 60 98 C 81 98, 92 92, 92 74 C 92 52, 84 28, 60 28 Z" fill="#F6DD8E"/>
+    <ellipse cx="60" cy="77" rx="23" ry="20" fill="#FFF6DC" clip-path="url(#bodyClip)"/>
+    <path d="M 60 28 C 36 28, 28 52, 28 74 C 28 92, 39 98, 60 98 C 81 98, 92 92, 92 74 C 92 52, 84 28, 60 28 Z" stroke="#3A3541" stroke-width="2.5"/>
+  </g>
+
+  <!-- 5. SPACE BELT & CHEST BADGE -->
+  <g id="dilly-belt">
+    <path d="M 28.5 70 Q 60 77 91.5 70 L 91 77 Q 60 84 29 77 Z" fill="#1F6F6B" stroke="#3A3541" stroke-width="2.3" stroke-linejoin="round"/>
+    <rect x="52" y="71.5" width="16" height="11" rx="3" fill="#FFF6DC" stroke="#3A3541" stroke-width="2.2"/>
+    <circle cx="60" cy="77" r="2.6" fill="#1F6F6B"/>
+  </g>
+
+  <!-- 6. WINGS -->
+  <g id="dilly-wings">
+    <g id="wings-down">
+      <path d="M 29 61 C 21 63, 21 76, 28 80 C 31 74, 31 66, 29 61 Z" fill="#F6DD8E" stroke="#3A3541" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M 91 61 C 99 63, 99 76, 92 80 C 89 74, 89 66, 91 61 Z" fill="#F6DD8E" stroke="#3A3541" stroke-width="2.5" stroke-linejoin="round"/>
+    </g>
+    <g id="wings-up" style="display: none;">
+      <path d="M 29 63 C 17 55, 14 46, 19 44 C 24 43, 28 53, 30 58 Z" fill="#F6DD8E" stroke="#3A3541" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M 91 63 C 103 55, 106 46, 101 44 C 96 43, 92 53, 90 58 Z" fill="#F6DD8E" stroke="#3A3541" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M 18 33 V 39 M 15 36 H 21" stroke="#EE8B3A" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 102 33 V 39 M 99 36 H 105" stroke="#EE8B3A" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 7. FACIAL EXPRESSIONS (Redesigned Duck Bill - no pig nostrils!) -->
+  <g id="dilly-face">
+    <!-- Flat Tapered Duck Bill -->
+    <g id="dilly-bill">
+      <!-- Lower mandible subtle lip -->
+      <path d="M 54.5 56.5 Q 60 59.5 65.5 56.5" fill="#D97324" stroke="#3A3541" stroke-width="2" stroke-linecap="round"/>
+      <!-- Upper flared duck bill -->
+      <path d="M 52 54.5 C 52 51.5, 68 51.5, 68 54.5 C 68 57.2, 63.5 58, 60 58 C 56.5 58, 52 57.2, 52 54.5 Z" fill="#EE8B3A" stroke="#3A3541" stroke-width="2.1" stroke-linejoin="round"/>
+    </g>
+
+    <!-- State A: NEUTRAL (Zero-G Float + Blink Layer) -->
+    <g id="face-neutral">
+      <!-- Open Eyes -->
+      <g id="eyes-open">
+        <circle cx="48" cy="48.5" r="2.7" fill="#3A3541"/>
+        <circle cx="47.2" cy="47.7" r="0.9" fill="#FFFFFF"/>
+        <circle cx="72" cy="48.5" r="2.7" fill="#3A3541"/>
+        <circle cx="71.2" cy="47.7" r="0.9" fill="#FFFFFF"/>
+      </g>
+      <!-- Closed Blink Eyes (toggled briefly during idle float) -->
+      <g id="eyes-blink" style="display: none;">
+        <path d="M 45.2 48.5 Q 48 50.5 50.8 48.5" stroke="#3A3541" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M 69.2 48.5 Q 72 50.5 74.8 48.5" stroke="#3A3541" stroke-width="2.1" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- State B: CONCERNED (Border / Element Bounce) -->
+    <g id="face-concerned" style="display: none;">
+      <circle cx="48" cy="49.5" r="2.6" fill="#3A3541"/>
+      <circle cx="72" cy="49.5" r="2.6" fill="#3A3541"/>
+      <path d="M 44 44.5 L 51 43" stroke="#3A3541" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 76 44.5 L 69 43" stroke="#3A3541" stroke-width="2" stroke-linecap="round"/>
+      <path d="M 80 39 C 80 39, 77.5 43, 77.5 44.5 A 2.5 2.5 0 0 0 82.5 44.5 C 82.5 43, 80 39, 80 39 Z" fill="#D6EEF8" stroke="#3A3541" stroke-width="1.6"/>
+    </g>
+
+    <!-- State C: FOCUSED (Drag & Fling) -->
+    <g id="face-focused" style="display: none;">
+      <circle cx="48" cy="49.5" r="2.6" fill="#3A3541"/>
+      <circle cx="72" cy="49.5" r="2.6" fill="#3A3541"/>
+      <path d="M 44 43 L 51 45.5" stroke="#3A3541" stroke-width="2.1" stroke-linecap="round"/>
+      <path d="M 76 43 L 69 45.5" stroke="#3A3541" stroke-width="2.1" stroke-linecap="round"/>
+    </g>
+
+    <!-- State D: HAPPY (Click -> Ask Dilly) -->
+    <g id="face-happy" style="display: none;">
+      <path d="M 45 49.5 Q 48 45.5 51 49.5" stroke="#3A3541" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M 69 49.5 Q 72 45.5 75 49.5" stroke="#3A3541" stroke-width="2.3" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- 8. ASTRONAUT BUBBLE HELMET -->
+  <g id="dilly-helmet">
+    <path d="M 31 56 A 30 30 0 1 1 89 56 Q 60 65 31 56 Z" fill="url(#helmetGlass)" stroke="#3A3541" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 31 56 Q 60 64 89 56" stroke="#1F6F6B" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M 31 56 Q 60 64 89 56" stroke="#3A3541" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 40 31 A 23 23 0 0 1 56 23" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <circle cx="36" cy="36" r="1.6" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+</svg>
+</div>
 <div class="app" id="app">
   <div class="brand" aria-hidden="true">
     <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="1.6"/><ellipse cx="16" cy="16" rx="4.8" ry="11" fill="none" stroke="currentColor" stroke-width="1.3" opacity=".55"/><path d="M5.5 13h21M5.5 19h21" stroke="currentColor" stroke-width="1.1" opacity=".4"/><path d="M5 22.5c5-1.5 13-8 21.5-14" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/><circle cx="26.2" cy="8.7" r="2.6" fill="var(--accent)"/></svg>
@@ -2615,6 +2741,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="/assets/AskDilly/astronaut-dilly-physics.js"></script>
 <script src="/duck-tour.js"></script>
 <script src="/dilly-loader.js"></script>
 <script src="/dilly-motion.js"></script>
@@ -4101,11 +4228,13 @@ async function runAsk(item,prefetched){
   // Free questions go to the Ask Dilly agent (Google ADK, read-only tools) when it is connected
   if(!prefetched&&item.k==='free'){
     try{
+      if(window.AstronautDilly)window.AstronautDilly.setFocused();
       box.innerHTML=`<div class="answer-q">${ic('spark','spark')}<p>${esc(item.q)}</p><button class="dr-close" data-x type="button" aria-label="Close">${ic('close')}</button></div><div class="answer-body"><p class="faint">Dilly is looking that up…</p></div>`;
       const ar=await apiFetch('/api/pond-guard/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:item.q})});
       const a=ar.ok?await ar.json():null;
-      if(run!==askRun)return;
+      if(run!==askRun){if(window.AstronautDilly)window.AstronautDilly.setFloat();return;}
       if(a&&a.mode==='live'){
+        if(window.AstronautDilly)window.AstronautDilly.flashHappy(3000);
         box.innerHTML=`<div class="answer-q">${ic('spark','spark')}<p>${esc(item.q)}</p><button class="dr-close" data-x type="button" aria-label="Close">${ic('close')}</button></div>
           <div class="answer-body"><div class="ask-avatar">${dilly('three_quarter',28,'Dilly')}</div>
           <p class="answer-sum" style="white-space:pre-wrap">${esc(a.answer)}</p>
@@ -4125,6 +4254,7 @@ async function runAsk(item,prefetched){
     if(run !== askRun) return;
 
     if(data && data.status === 'completed') {
+      if(window.AstronautDilly)window.AstronautDilly.flashHappy(3000);
       const q = data.overallRisk.quadrant || 'monitor';
       const kyc = data.knowYourCounterparty || {};
       const steps = [

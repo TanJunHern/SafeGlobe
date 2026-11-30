@@ -1,0 +1,94 @@
+@startuml usecase_overview
+!include theme.puml
+title DueDilly - Use Case Diagram (Overview)
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Compliance Officer" as CO
+actor "Employee" as EMP
+actor "Counterparty\n(guest, one-time link)" as CP
+actor "Gmail API" as GM <<system>>
+actor "Gemini / ADK Agents" as AI <<system>>
+
+rectangle "DueDilly" {
+  package "Compliance Officer" {
+    usecase "Manage Accounts\n(employees)" as C1
+    usecase "Control Risk Score\n(points, bands, thresholds)" as C2
+    usecase "Control Sources\n(policies, feeds, APIs, websites)" as C3
+    usecase "Ask Dilly" as C4
+    usecase "Set Ongoing Monitoring\n& Update Costs" as C5
+    usecase "Train Model\n(BigQuery AI)" as C6
+    usecase "Update Data & Filter Map" as C7
+    usecase "Triage & Decide Case\n(Approve / Reject / More Info)" as C8
+    usecase "Approve Self-Healing\nExtraction" as C9
+  }
+  package "Employee" {
+    usecase "Parse Document\n(Duck-Scanner)" as E1
+    usecase "Create KYC Request" as E2
+    usecase "Run First-Pass Review\n(Pond-Guard)" as E3
+    usecase "Send DDQ" as E4
+    usecase "Manage Counterparty Profiles\n(view / edit / delete)" as E5
+    usecase "Review DDQ Response" as E6
+    usecase "Bounce Back to Counterparty" as E7
+    usecase "Export to Excel" as E8
+  }
+  package "Counterparty" {
+    usecase "Open Secure DDQ Link" as P1
+    usecase "Fill DDQ Form" as P2
+    usecase "Autofill Form" as P3
+    usecase "Chat with Quack-Back\n(multilingual)" as P4
+    usecase "Upload Documents" as P5
+    usecase "Submit DDQ" as P6
+    usecase "Receive Email" as P7
+  }
+  usecase "Validate Token" as S1
+  usecase "Why <score>? Explain" as S2
+}
+
+CO --> C1
+CO --> C2
+CO --> C3
+CO --> C4
+CO --> C5
+CO --> C6
+CO --> C7
+CO --> C8
+CO --> C9
+CO --> E6
+
+EMP --> E1
+EMP --> E2
+EMP --> E3
+EMP --> E4
+EMP --> E5
+EMP --> E6
+EMP --> E7
+EMP --> E8
+
+CP --> P1
+CP --> P2
+CP --> P4
+CP --> P5
+CP --> P6
+CP --> P7
+
+E2 ..> E1 : <<include>>
+E3 ..> E2 : <<include>>
+E4 ..> E3 : <<include>>
+E7 ..> E6 : <<extend>>
+P1 ..> S1 : <<include>>
+P2 ..> P3 : <<include>>
+P5 ..> P2 : <<extend>>
+P6 ..> P2 : <<include>>
+C8 ..> S2 : <<include>>
+E3 ..> S2 : <<include>>
+
+E3 -- AI
+E1 -- AI
+C4 -- AI
+P4 -- AI
+P3 -- AI
+E4 -- GM
+P7 -- GM
+C6 -- AI
+@enduml

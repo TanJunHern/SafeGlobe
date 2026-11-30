@@ -1,0 +1,29 @@
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Helvetica
+skinparam defaultFontColor #1B2B2A
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam ArrowColor #1F6F6B
+skinparam ArrowFontColor #5B6B68
+skinparam TitleFontColor #1F6F6B
+skinparam TitleFontSize 20
+skinparam usecase {
+  BackgroundColor #E3F0EC
+  BorderColor #1F6F6B
+  FontColor #1B2B2A
+}
+skinparam actor {
+  BackgroundColor #F6DD8E
+  BorderColor #1F6F6B
+  FontColor #1B2B2A
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #9DB8B3
+  FontColor #1F6F6B
+}
+skinparam package {
+  BackgroundColor #F7FAF9
+  BorderColor #9DB8B3
+  FontColor #1F6F6B
+}

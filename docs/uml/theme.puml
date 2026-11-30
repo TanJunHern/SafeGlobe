@@ -1,0 +1,35 @@
+' DueDilly dark-teal theme (from frontend CSS vars)
+skinparam backgroundColor #121A1B
+skinparam defaultFontName Helvetica
+skinparam defaultFontColor #F2EEE6
+skinparam shadowing false
+skinparam roundCorner 14
+skinparam ArrowColor #3FA39C
+skinparam ArrowFontColor #9aa6a0
+skinparam TitleFontColor #F6DD8E
+skinparam TitleFontSize 20
+skinparam usecase {
+  BackgroundColor #16302A
+  BorderColor #3FA39C
+  FontColor #F2EEE6
+}
+skinparam actor {
+  BackgroundColor #F6DD8E
+  BorderColor #F6DD8E
+  FontColor #F2EEE6
+}
+skinparam rectangle {
+  BackgroundColor #141A18
+  BorderColor #283430
+  FontColor #F6DD8E
+}
+skinparam package {
+  BackgroundColor #1A211E
+  BorderColor #283430
+  FontColor #6FCF87
+}
+skinparam note {
+  BackgroundColor #332A14
+  BorderColor #D9A441
+  FontColor #F2EEE6
+}

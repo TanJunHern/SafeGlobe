@@ -1,0 +1,100 @@
+@startuml usecase_overview_light
+!include theme_light.puml
+title DueDilly - Use Case Diagram (Overview)
+top to bottom direction
+skinparam nodesep 20
+skinparam ranksep 30
+
+actor "Compliance Officer" as CO
+actor "Employee" as EMP
+actor "Counterparty\n(guest, one-time link)" as CP
+
+rectangle "DueDilly" {
+  package "Compliance Officer" as PCO {
+    usecase "Manage Accounts\n(employees)" as C1
+    usecase "Control Risk Score" as C2
+    usecase "Control Sources\n(policies, feeds, APIs)" as C3
+    usecase "Ask Dilly" as C4
+    usecase "Set Ongoing Monitoring\n& Update Costs" as C5
+    usecase "Train Model\n(BigQuery AI)" as C6
+    usecase "Update Data &\nFilter Map" as C7
+    usecase "Triage & Decide Case" as C8
+    usecase "Approve Self-Healing\nExtraction" as C9
+  }
+  package "Employee" as PEM {
+    usecase "Parse Document\n(Duck-Scanner)" as E1
+    usecase "Create KYC Request" as E2
+    usecase "Run First-Pass Review\n(Pond-Guard)" as E3
+    usecase "Send DDQ" as E4
+    usecase "Manage Counterparty\nProfiles" as E5
+    usecase "Review DDQ Response" as E6
+    usecase "Bounce Back to\nCounterparty" as E7
+    usecase "Export to Excel" as E8
+  }
+  package "Counterparty" as PCP {
+    usecase "Open Secure DDQ Link" as P1
+    usecase "Fill DDQ Form" as P2
+    usecase "Autofill Form" as P3
+    usecase "Chat with Quack-Back\n(multilingual)" as P4
+    usecase "Upload Documents" as P5
+    usecase "Submit DDQ" as P6
+    usecase "Receive Email" as P7
+  }
+  usecase "Validate Token" as S1
+  usecase "Why <score>?\nExplain" as S2
+}
+actor "Gmail API" as GM <<system>>
+actor "Gemini / ADK Agents" as AI <<system>>
+
+CO --> C1
+CO --> C4
+CO --> C8
+EMP --> E2
+EMP --> E4
+EMP --> E6
+CP --> P1
+CP --> P4
+CP --> P6
+
+C1 -[hidden]down- C2
+C2 -[hidden]down- C3
+C3 -[hidden]down- C4
+C4 -[hidden]down- C5
+C6 -[hidden]down- C7
+C7 -[hidden]down- C8
+C8 -[hidden]down- C9
+C1 -[hidden]right- C6
+E1 -[hidden]down- E2
+E2 -[hidden]down- E3
+E3 -[hidden]down- E4
+E5 -[hidden]down- E6
+E6 -[hidden]down- E7
+E7 -[hidden]down- E8
+E1 -[hidden]right- E5
+P1 -[hidden]down- P2
+P2 -[hidden]down- P3
+P3 -[hidden]down- P5
+P4 -[hidden]down- P6
+P6 -[hidden]down- P7
+P1 -[hidden]right- P4
+
+E2 ..> E1 : <<include>>
+E3 ..> E2 : <<include>>
+E4 ..> E3 : <<include>>
+E7 ..> E6 : <<extend>>
+P1 ..> S1 : <<include>>
+P2 ..> P3 : <<include>>
+P5 ..> P2 : <<extend>>
+P6 ..> P2 : <<include>>
+C8 ..> S2 : <<include>>
+E3 ..> S2 : <<include>>
+
+E1 -- AI
+E3 -- AI
+C4 -- AI
+C6 -- AI
+P3 -- AI
+P4 -- AI
+E4 -- GM
+P7 -- GM
+@enduml

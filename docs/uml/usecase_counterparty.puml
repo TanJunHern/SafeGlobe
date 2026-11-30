@@ -1,0 +1,36 @@
+@startuml usecase_counterparty
+!include theme.puml
+title Counterparty - Use Cases
+left to right direction
+actor "Counterparty" as CP
+actor "Gmail API" as GM <<system>>
+actor "Gemini" as AI <<system>>
+rectangle "DDQ Portal (single one-time link)" {
+  usecase "Receive DDQ Email" as E
+  usecase "Open Secure Link" as L
+  usecase "Validate Token" as V
+  usecase "Fill DDQ Form\n(UBO, declarations)" as F
+  usecase "Autofill Fields" as AF
+  usecase "Chat with AI Assistant" as C
+  usecase "Multilingual Support" as ML
+  usecase "Upload Documents" as U
+  usecase "Submit DDQ" as S
+  usecase "View Read-only After Submit" as RO
+}
+CP --> E
+CP --> L
+CP --> F
+CP --> C
+CP --> U
+CP --> S
+L ..> V : <<include>>
+F ..> AF : <<include>>
+C ..> ML : <<include>>
+U ..> F : <<extend>>
+S ..> F : <<include>>
+S ..> RO : <<include>>
+E -- GM
+AF -- AI
+C -- AI
+note right of CP : Cannot send email.\nNo login. Token expires on submit.
+@enduml

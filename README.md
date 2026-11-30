@@ -87,7 +87,8 @@ This exact case is a unit test (`tests/risk.test.js`): Aurora Venture scores 85 
 | 🛡️ | **Pond-Guard agents** | ADK `ParallelAgent` runs sanctions, PEP, adverse media, ownership and vessel agents at once. Adverse media uses **Grounding with Google Search**; sanctions and PEP use the app's own lists, not the open web. A `dilly` coordinator agent writes the summary. |
 | 🧮 | **"Why &lt;score&gt;?" panel** | One row per counted finding: points, rule, policy clause, quote and source link. Then total, level, confidence parts and route. |
 | 🪜 | **6-step pipeline strip** | Read → Understand → Check → Score → Weigh → Route, shown on every case. |
-| 💬 | **Ask Dilly** | ADK agent with read-only tools (search counterparties, get a case, list alerts, get a risk breakdown). Paste a link and it reads it with the **URL context** tool. It never changes data. |
+| 💬 | **Ask Dilly** | ADK agent with read-only tools (search counterparties, get a case, list alerts, get a risk breakdown). Paste a link and it reads it with the **URL context** tool. It never changes data. Compliance officers only. |
+| 🦆 | **Quack-Back** | Multilingual ADK chat agent on the one-time DDQ link. Walks the counterparty through the questionnaire, answers questions and autofills fields. Counterparties cannot send email or access anything else. |
 | 🕸️ | **Source crawler agents** | One agent per website source. Checks `robots.txt`, never reads behind a login, snapshots the page, extracts entities with Gemini, and publishes `source-changed` when something changes. |
 | 🩹 | **Self-healing extraction** | When a source breaks (layout change, zero records), the agent proposes new extraction instructions with a test result. A person approves; nothing is applied automatically. |
 | 🌊 | **Ripples triage** | Gemini sets severity, merges duplicates and writes a one-line "what changed". High severity triggers a re-screen. |
