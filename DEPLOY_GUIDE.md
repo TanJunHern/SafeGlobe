@@ -165,6 +165,7 @@ GOOGLE_GENAI_USE_VERTEXAI=TRUE
 ```
 - `VERTEX_GEMINI_MODEL` and its fallbacks are used by the app (document auto-fill, DDQ guide, copilot).
 - `AGENTS_MODEL` is used by the ADK agents (Pond-Guard, Ask Dilly). It must support Grounding with Google Search.
+- `LIVE_MODEL_ID` (default `gemini-3.8-live`), `LIVE_LOCATION` (default `us`; `gemini-3.8-live` is served on `us`, `eu`, or `us-central1` — not `global` or `asia-southeast1`), and `LIVE_VOICE_NAME` (optional, e.g. `Puck`) configure Ask Dilly's decoupled Vertex AI Live voice endpoint (`/ws/ask-dilly`) via ADC / Cloud Run service account (zero API keys). `scripts/deploy.sh agents-uat` enables `--timeout 3600 --session-affinity --no-use-http2` for long-lived WebSockets. Without a live backend, the browser falls back to continuous Web Speech + HTTP `/ask`.
 - `AGENTS_THINKING_LEVEL` is optional: `MINIMAL`, `LOW`, `MEDIUM` or `HIGH`. Left out, the model uses its own
   default. Measured on 12 Oct 2026 with `gemini-3.5-flash`: a Pond-Guard run took about 60 seconds on the default
   and about 20 seconds on `LOW`, with the same findings and score for Aurora Venture.
@@ -494,7 +495,7 @@ What the script sets, so you do not have to:
 - the app: `APP_ENV=uat`, one instance at most (`--max-instances 1`, because the data is in SQLite on the
   instance), public access, the secrets from step 12, `AGENTS_SERVICE_URL`, and the non-secret lines of `.env.uat`;
 - the agents: no public access, only `duedilly-run` may call it, scales to zero, `GOOGLE_GENAI_USE_VERTEXAI=TRUE`,
-  `AGENTS_MODEL`, `AGENTS_THINKING_LEVEL` when it is set, and `DUEDILLY_INTERNAL_URL` (the app's link, for Ask Dilly's read-only tools).
+  `AGENTS_MODEL`, `AGENTS_THINKING_LEVEL`, `LIVE_MODEL_ID`, `LIVE_VOICE_NAME` when set, and `DUEDILLY_INTERNAL_URL` (the app's link, for Ask Dilly's read-only tools).
 
 Settings you can add to `.env.uat` (all optional): `COPILOT_DAILY_CAP` (default 100), `CRAWLER_DAILY_CAP` (default 50), `COUNTRY_RISK_DAILY_CAP` (default 20), `TRIAGE_DAILY_CAP`
 (default 200), `AGENT_SEARCH_DAILY_CAP` (default 200), `POND_GUARD_DAILY_CAP` (default 30), `AI_RATE_LIMIT_MAX`

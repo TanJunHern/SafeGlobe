@@ -35,16 +35,22 @@ Slides 27-34 are backup. Use them only for Q&A.
 ---
 
 **Slide 1: Title (0:10)**
-"Good day. We are team Rojak, Hudzaifah and Jun Hern, in the Banking and Finance track. We built DueDilly, an AI assistant for third-party risk."
+"Hi everyone. We are team Rojak, Hudzaifah and Jun Hern we are from Singapore and we would like to welome everyone to Singapore, we are in the Banking and Finance track. Now, before we begin I have to ask everyone a very important question, who has never heard heard of red riding hood! I believe everyone has! I will now present to you our edition of The Red Riding Hood.
 
 **Slide 2: Video (0:30)**
-*(Play the video. Say nothing. Be ready to speak the moment it ends.)*
+*(Play the video. Say nothing. Be ready to speak the moment it ends.)* Wouldn't it be great if we could spot the risks before even entering in the deal?
 
 **Slide 3: 1MDB case study (0:40)**
-"Let's see what happens when due diligence fails. In 2015, reports traced 700 million US dollars from Malaysia's 1MDB fund to a political figure. Singapore began investigating. By February 2016, accounts were seized. By May 2016, BSI Bank Singapore was shut down and fined 13.3 million dollars. A bank, a sovereign fund, and shell companies nobody checked properly."
+"Let's see what happens when due diligence fails. Here's a case study, in 2015, reports traced 700 million US dollars from Malaysia's 1MDB fund to a political figure. 
+
+It sparked Singapore to investigate. By February 2016, accounts were seized. By May 2016, BSI Bank Singapore was shut down and fined 13.3 million dollars. A bank, a sovereign fund, and shell companies nobody checked properly."
 
 **Slide 4: Consequences (0:20)**
-"The cost lands in three places. Brand trust: lost clients and lower credit ratings. Legal exposure: criminal and civil penalties and heavy fines. Contract risk: broken contracts and being locked out of key markets."
+"The cost lands in three places. 
+Brand trust: lost clients and lower credit ratings. 
+Legal exposure: criminal and civil penalties and heavy fines. 
+Contract risk: broken contracts and being locked out of key markets."
+This highlights why 'know your counter party screening' is important against money laundering.
 
 **Slide 5: Brand (0:05)**
 "That is why we built DueDilly: making global compliance simple and smart."
@@ -54,10 +60,10 @@ Slides 27-34 are backup. Use them only for Q&A.
 "So why does this still happen? Six reasons. Missing or mismatched files. Disconnected teams. Slow manual data entry. Human mistakes. Rare, one-off audits. And rules that change faster than people can keep up."
 
 **Slide 9: Problem statement (0:20)**
-"Our question: how can we automate background checks for banks, to spot risks early, cut false alarms, and give clear, source-backed reasons that point to threats and recommend next steps?"
+"Our problem statement: how can we automate background checks for banks, to spot risks early, cut false alarms, and give clear, source-backed reasons that point to threats and recommend next steps?"
 
 **Slide 10: Once upon a time (0:25)**
-"Three roles have to work together. Dilly, the mommy duck, is the compliance officer's AI. Pip is the counterparty duckling, the vendor or partner. Puddle is the employee duckling, the internal staff. Today these three chase each other over email."
+Let's start our story. Once Upon A time there is Dilly, the mommy duck who is the compliance officer's AI. Pip the counterparty duckling, the vendor or partner. Puddle, the employee duckling, the internal staff. Today these three chase each other over email."
 
 **Slide 11: D.U.C.K. framework (0:35)**
 "Our answer is the D.U.C.K. framework. D: Deep due diligence, with multi-agent parallel checks for sanctions and shell entities. U: Unified compliance, connecting Dilly, Pip and Puddle in one system. C: Continuous monitoring, with daily watchlist checks. K: Know your partner, with full risk profiles and a human sign-off."

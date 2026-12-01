@@ -101,4 +101,4 @@ async function health({ timeoutMs = 5000 } = {}) {
   }
 }
 
-module.exports = { configured, screen, ask, dilly, crawlerExtract, crawlerProposeFix, countryRiskExtract, health };
+module.exports = { configured, screen, ask, dilly, crawlerExtract, crawlerProposeFix, countryRiskExtract, health, headers };

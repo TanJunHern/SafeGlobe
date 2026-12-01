@@ -202,15 +202,24 @@ class CountryRiskResponse(CountryRiskOutput):
   model_id: str = ""
 
 
+class UIAction(BaseModel):
+  type: Literal["filter_risk", "select_entity", "run_screening", "show_view", "clear_filters", "focus_region"]
+  payload: dict = Field(default_factory=dict)
+
+
 class AskRequest(BaseModel):
   question: str = Field(min_length=1, max_length=2000)
   user_role: str = "employee"
+  session_id: Optional[str] = None
 
 
 class AskResponse(BaseModel):
   answer: str
+  spoken_answer: str = ""
+  session_id: str = ""
   entity_ids: list[str] = Field(default_factory=list)
   tools_used: list[str] = Field(default_factory=list)
+  ui_actions: list[UIAction] = Field(default_factory=list)
   model_id: str = ""
 
 

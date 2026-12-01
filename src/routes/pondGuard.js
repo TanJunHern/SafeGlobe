@@ -37,10 +37,20 @@ router.post('/ask', aiRateLimit, authenticate, async (req, res) => {
   // The agent's lookup tools (/internal/ask-tools) read the Demo workspace only, so other workspaces use the built-in answers
   if (!req.user.workspace.isDemo) return res.json({ mode: 'offline', reason: 'The live Ask Dilly agent is connected to the Demo workspace only for now.' });
   try {
-    const out = await agentsClient.ask({ question, user_role: req.user.role });
+    const sessionId = String((req.body && (req.body.session_id || req.body.sessionId)) || '').trim().slice(0, 64) || undefined;
+    const out = await agentsClient.ask({ question, user_role: req.user.role, ...(sessionId ? { session_id: sessionId } : {}) });
     const db = getDb();
     const links = (out.entity_ids || []).map(id => db.getEntityById(id)).filter(Boolean).map(e => ({ id: e.id, name: e.name, kind: e.kind }));
-    res.json({ mode: 'live', answer: out.answer, links, toolsUsed: out.tools_used || [], modelId: out.model_id || '' });
+    res.json({
+      mode: 'live',
+      answer: out.answer,
+      spokenAnswer: out.spoken_answer || out.answer,
+      sessionId: out.session_id || sessionId || '',
+      links,
+      toolsUsed: out.tools_used || [],
+      uiActions: out.ui_actions || [],
+      modelId: out.model_id || '',
+    });
   } catch (err) {
     console.error('[Ask Dilly] agent failed:', err.message);
     res.json({ mode: 'offline', reason: 'The agents service could not be reached.' });

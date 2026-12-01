@@ -48,13 +48,17 @@ if [ "$TARGET" = "agents-uat" ]; then
   put GOOGLE_CLOUD_LOCATION "$LOCATION"
   put AGENTS_MODEL "$MODEL"
   put AGENTS_THINKING_LEVEL "$(setting AGENTS_THINKING_LEVEL)"
+  put LIVE_MODEL_ID "$(setting LIVE_MODEL_ID)"
+  put LIVE_LOCATION "$(setting LIVE_LOCATION)"
+  put LIVE_VOICE_NAME "$(setting LIVE_VOICE_NAME)"
   put DUEDILLY_INTERNAL_URL "$APP_URL"
   [ -n "$APP_URL" ] || echo "NOTE: $APP_SERVICE is not deployed yet, so Ask Dilly's tools cannot reach it. Deploy uat, then run this again."
 
   echo "== Deploying $AGENTS_SERVICE (private, scales to zero) with model $MODEL in $LOCATION"
   gcloud run deploy "$AGENTS_SERVICE" --project "$PROJECT_ID" --region "$REGION" --source agents \
     --service-account "$SA_EMAIL" --no-allow-unauthenticated \
-    --min-instances 0 --max-instances 2 --memory 1Gi --cpu 1 --timeout 300 \
+    --min-instances 0 --max-instances 2 --memory 1Gi --cpu 1 --timeout 3600 \
+    --session-affinity --no-use-http2 \
     --env-vars-file "$ENV_YAML" --set-secrets "AGENTS_INTERNAL_TOKEN=agents-internal-token:latest"
   # Only the app's service account may call the agents
   gcloud run services add-iam-policy-binding "$AGENTS_SERVICE" --project "$PROJECT_ID" --region "$REGION" \

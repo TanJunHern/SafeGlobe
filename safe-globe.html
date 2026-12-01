@@ -1159,6 +1159,11 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
 .triage-col{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .triage-col-head{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-3);padding-bottom:8px;border-bottom:1px solid var(--line)}
 .policy-flag-item{padding:9px 12px;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:11.5px}
+
+/* Voice-to-Action Super Agent */
+#ask-mic-btn.listening{color:#E05A5A;animation:pulseMic 1.2s infinite alternate}
+@keyframes pulseMic{from{transform:scale(1);opacity:0.9}to{transform:scale(1.22);opacity:1}}
+#astronaut-dilly.voice-active{filter:drop-shadow(0 0 14px rgba(31,111,107,0.75))}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1202,6 +1207,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
     <symbol id="i-excel" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="11" y2="17"/><line x1="11" y1="13" x2="8" y2="17"/><line x1="14" y1="13" x2="17" y2="13"/><line x1="14" y1="17" x2="17" y2="17"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+        <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></symbol>
     <symbol id="i-google" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/></symbol>
   </defs>
 </svg>
@@ -1944,7 +1950,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
 <!-- Ask the Globe -->
 <div class="modal" id="ask-modal" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Ask Dilly">
-    <div class="ask-input"><svg class="ic spark"><use href="#i-spark"/></svg><input id="ask-q" type="text" placeholder="Ask Dilly about a counterparty, vessel or country" autocomplete="off"><kbd>esc</kbd></div>
+    <div class="ask-input"><svg class="ic spark"><use href="#i-spark"/></svg><input id="ask-q" type="text" placeholder="Ask Dilly about a counterparty, vessel or country" autocomplete="off"><button class="icon-btn" id="ask-mic-btn" type="button" title="Speak to Dilly (Voice to Action)" style="color:var(--accent);margin-right:6px"><svg class="ic"><use href="#i-mic"/></svg></button><kbd>esc</kbd></div>
     <div class="ask-list" id="ask-list"></div>
     <div class="ask-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> choose</span><span><kbd>↵</kbd> ask</span><span>Answers cite the records and sources they use</span></div>
   </div>
@@ -3845,7 +3851,15 @@ function renderWatch(){
   const counts={all:all.length,org:ORGS.length,vessel:VESSELS.length,person:PEOPLE.length};
   $$('#wtabs button').forEach(b=>{b.classList.toggle('on',b.dataset.k===S.wtab);b.querySelector('span').textContent=counts[b.dataset.k];});
   const q=S.wq.trim().toLowerCase();
-  let items=all.filter(e=>(S.wtab==='all'||e.kind===S.wtab)&&(!q||(e.name+' '+(e.short||'')+' '+(e.imo||'')+' '+(e.a3?cname(e.a3):'')+' '+(e.role||e.type||'')).toLowerCase().includes(q)));
+  let items=all.filter(e=>{
+    if(S.wtab!=='all'&&e.kind!==S.wtab)return false;
+    if(S.filterRisk){
+      const l=riskLevelOf(e.risk||0).id;
+      if(l!==S.filterRisk)return false;
+    }
+    if(!q)return true;
+    return (e.name+' '+(e.short||'')+' '+(e.imo||'')+' '+(e.a3?cname(e.a3):'')+' '+(e.role||e.type||'')).toLowerCase().includes(q);
+  });
   items.sort((a,b)=>Q[quad(a)].rank-Q[quad(b)].rank||b.risk-a.risk);
   let h='';
   if(S.wtab==='person')h+=`<div class="w-note">${ic('lock','sm')}<span>People are shown through the organisations they are linked to, never by personal location.</span></div>`;
@@ -4216,7 +4230,7 @@ async function runAsk(item,prefetched){
   }
 
   // Questions about previous screenings come first; anything else is screened as a counterparty name
-  if(!prefetched){
+  if(!prefetched&&!item.screen){
     try{
       const hr=await apiFetch('/api/ask/history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:item.q})});
       const h=hr.ok?await hr.json():null;
@@ -4226,15 +4240,22 @@ async function runAsk(item,prefetched){
   }
 
   // Free questions go to the Ask Dilly agent (Google ADK, read-only tools) when it is connected
-  if(!prefetched&&item.k==='free'){
+  if(!prefetched&&!item.screen&&item.k==='free'){
     try{
       if(window.AstronautDilly)window.AstronautDilly.setFocused();
       box.innerHTML=`<div class="answer-q">${ic('spark','spark')}<p>${esc(item.q)}</p><button class="dr-close" data-x type="button" aria-label="Close">${ic('close')}</button></div><div class="answer-body"><p class="faint">Dilly is looking that up…</p></div>`;
-      const ar=await apiFetch('/api/pond-guard/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:item.q})});
+      const payload = { question: item.q };
+      if (window._dillySessionId) payload.session_id = window._dillySessionId;
+      const ar=await apiFetch('/api/pond-guard/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const a=ar.ok?await ar.json():null;
       if(run!==askRun){if(window.AstronautDilly)window.AstronautDilly.setFloat();return;}
       if(a&&a.mode==='live'){
+        if(a.sessionId) window._dillySessionId = a.sessionId;
         if(window.AstronautDilly)window.AstronautDilly.flashHappy(3000);
+        if(a.uiActions && a.uiActions.length) executeDillyActions(a.uiActions);
+        const spoken = a.spokenAnswer || a.answer;
+        if(window.speakDilly) speakDilly(spoken, item.onSpokenDone);
+        else if(item.onSpokenDone) item.onSpokenDone();
         box.innerHTML=`<div class="answer-q">${ic('spark','spark')}<p>${esc(item.q)}</p><button class="dr-close" data-x type="button" aria-label="Close">${ic('close')}</button></div>
           <div class="answer-body"><div class="ask-avatar">${dilly('three_quarter',28,'Dilly')}</div>
           <p class="answer-sum" style="white-space:pre-wrap">${esc(a.answer)}</p>
@@ -9310,10 +9331,446 @@ function renderRulesAlert(){
   el.innerHTML=`${ic('alert','sm')}<span><b>Dilly recommends ${n} change${n>1?'s':''} to your scoring rules.</b> Found by comparing your policies and sources with the points table. Nothing changes until you accept.</span><button class="btn sm primary" data-ra="open" type="button">Review</button><button class="btn sm ghost" data-ra="later" type="button">Later</button>`;
 }
 
+
+/* =====================================================================
+   VOICE-TO-ACTION & ASK DILLY SUPER AGENT
+===================================================================== */
+window.executeDillyActions = async function(actions) {
+  if (!actions || !actions.length) return;
+  for (const act of actions) {
+    if (act.type === 'show_view') {
+      if (act.payload && act.payload.view) showView(act.payload.view);
+    } else if (act.type === 'filter_risk') {
+      const risk = (act.payload && act.payload.risk) ? String(act.payload.risk).toLowerCase() : null;
+      S.filterRisk = risk;
+      view.classList.remove('watch-closed');
+      renderWatch();
+      toast(risk ? `Filtered to ${risk.toUpperCase()} risk counterparties` : 'Cleared risk filters');
+    } else if (act.type === 'clear_filters') {
+      S.filterRisk = null;
+      S.wq = '';
+      if ($('#wf')) $('#wf').value = '';
+      renderWatch();
+    } else if (act.type === 'select_entity') {
+      const id = act.payload && act.payload.entity_id;
+      if (id && ENT.has(id)) {
+        select(id);
+      }
+    } else if (act.type === 'run_screening') {
+      const target = (act.payload && act.payload.target) || (act.payload && act.payload.entity_id);
+      if (target) {
+        toast(`Running AI screening on ${target}...`);
+        if (act.payload.entity_id && ENT.has(act.payload.entity_id)) {
+          select(act.payload.entity_id);
+        }
+        // screen:true goes straight to screening; it does not ask the agent again
+        setTimeout(() => {
+          runAsk({ k: 'free', q: target, screen: true });
+        }, 300);
+      }
+    } else if (act.type === 'focus_region') {
+      const q = String((act.payload && act.payload.query) || '').trim().toLowerCase();
+      if (!q) continue;
+      if (S.view !== 'globe') showView('globe');
+      const ent = [...ENT.values()].find(e => e.id === q || String(e.name || '').toLowerCase().includes(q));
+      const country = [...COUNTRY.values()].find(f => String(f.properties.display || '').toLowerCase() === q || f.properties.a3 === q.toUpperCase())
+        || [...COUNTRY.values()].find(f => String(f.properties.display || '').toLowerCase().includes(q));
+      if (country && country.cent) flyToCountry(country);
+      else if (ent) { const ll = ent.kind === 'vessel' ? ent.cur : ent.ll; if (ll) flyToPoints([ll], { maxK: 32, targetK: 28 }); }
+      else toast(`Dilly could not find "${act.payload.query}" on the globe`);
+    }
+  }
+};
+
+window.speakDilly = function(text, onDone) {
+  const finish = () => { if (typeof onDone === 'function') onDone(); };
+  if (!('speechSynthesis' in window) || !text) { finish(); return; }
+  try {
+    window.speechSynthesis.cancel();
+    // Clean markdown brackets e.g. [grandmas-teeth], URLs, section sign, bullet points
+    const clean = text.replace(/\s*\[[a-zA-Z0-9_\-]+\]/g, '').replace(/https?:\/\/\S+/g, '').replace(/§\s*/g, 'section ').replace(/[*_`#]+/g, '').replace(/^[\s\-\•]+/gm, '').replace(/—/g, ', ').replace(/\s+/g, ' ').trim();
+    if (!clean) { finish(); return; }
+    const utt = new SpeechSynthesisUtterance(clean);
+    utt.rate = 1.02;
+    utt.pitch = 1.12; // friendly duck personality pitch
+    let settled = false;
+    const doneOnce = () => { if (!settled) { settled = true; finish(); } };
+    utt.onstart = () => { if (window.AstronautDilly) window.AstronautDilly.flashHappy(4000); };
+    utt.onend = doneOnce;
+    utt.onerror = doneOnce;
+
+    const applyVoice = () => {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length) {
+        const preferred = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('Karen') || v.name.includes('Daniel')));
+        if (preferred) utt.voice = preferred;
+      }
+      window.speechSynthesis.speak(utt);
+    };
+
+    if (window.speechSynthesis.getVoices().length === 0) {
+      window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.onvoiceschanged = null; applyVoice(); };
+    } else {
+      applyVoice();
+    }
+  } catch (e) {
+    console.warn('SpeechSynthesis error:', e);
+    finish();
+  }
+};
+
+/* Live voice (ORION pattern): mic PCM 16 kHz -> /ws/ask-dilly -> Gemini Live (ADK run_live) -> PCM 24 kHz + render_command.
+   Falls back to Web Speech + /api/pond-guard/ask when the socket is refused or says "offline". */
+const DILLY_MIC_WORKLET = `
+class DillyMic extends AudioWorkletProcessor {
+  constructor(){super();this.buf=new Int16Array(1600);this.n=0;}
+  process(inputs){
+    const ch=inputs[0]&&inputs[0][0];
+    if(ch){for(let i=0;i<ch.length;i++){const s=Math.max(-1,Math.min(1,ch[i]));this.buf[this.n++]=s<0?s*0x8000:s*0x7FFF;
+      if(this.n===this.buf.length){this.port.postMessage(this.buf.buffer.slice(0));this.n=0;}}}
+    return true;
+  }
+}
+registerProcessor('dilly-mic', DillyMic);`;
+
+window.DillyLive = (() => {
+  let ws = null, micCtx = null, micStream = null, micNode = null, outCtx = null, nextAt = 0, playing = [], active = false;
+  let userText = '', dillyText = '', turnOpen = false, bargeFrames = 0;
+
+  function wsUrl() {
+    const p = new URLSearchParams();
+    if (session && (session.token || session.idToken)) p.set('token', session.token || session.idToken);
+    else if (session) { p.set('user_email', session.email || ''); p.set('user_name', session.name || ''); p.set('user_id', session.userId || ''); p.set('user_department', session.department || ''); }
+    return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/ask-dilly?${p}`;
+  }
+
+  function b64ToBuf(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+
+  function flush() {
+    playing.forEach(src => { try { src.stop(); } catch (e) {} });
+    playing = [];
+    bargeFrames = 0;
+    if (outCtx) nextAt = outCtx.currentTime;
+  }
+
+  function play(buf) {
+    if (!outCtx) return;
+    if (outCtx.state === 'suspended') outCtx.resume().catch(() => {});
+    const pcm = new Int16Array(buf);
+    if (!pcm.length) return;
+    const audio = outCtx.createBuffer(1, pcm.length, 24000);
+    const data = audio.getChannelData(0);
+    for (let i = 0; i < pcm.length; i++) data[i] = pcm[i] / 0x8000;
+    const src = outCtx.createBufferSource();
+    src.buffer = audio; src.connect(outCtx.destination);
+    nextAt = Math.max(nextAt, outCtx.currentTime + 0.02);
+    src.start(nextAt); nextAt += audio.duration;
+    playing.push(src);
+    if (window.AstronautDilly) window.AstronautDilly.flashHappy(2000);
+    src.onended = () => { playing = playing.filter(s => s !== src); };
+  }
+
+  function render() {
+    const box = $('#answer'); if (!box) return;
+    box.hidden = false; view.classList.add('has-answer');
+    box.innerHTML = `<div class="answer-q">${ic('spark','spark')}<p>${esc(userText || 'Listening…')}</p><button class="dr-close" data-x type="button" aria-label="Close">${ic('close')}</button></div>
+      <div class="answer-body"><div class="ask-avatar">${dilly('three_quarter',28,'Dilly')}</div>
+      <p class="answer-sum" style="white-space:pre-wrap">${esc(dillyText || '')}</p>
+      <p class="faint" style="font-size:11.5px;margin:8px 0 0">Live voice: Gemini Live through Google ADK. Speak any time to interrupt Dilly.</p></div>`;
+    const x = box.querySelector('[data-x]');
+    if (x) x.addEventListener('click', () => stop());
+  }
+
+  function onMessage(msg) {
+    if (msg.type === 'audio' && msg.data) {
+      play(b64ToBuf(msg.data));
+    } else if (msg.type === 'render_command' && msg.action) {
+      executeDillyActions([msg.action]);
+      if (window.AstronautDilly) window.AstronautDilly.flashHappy(2500);
+    } else if (msg.type === 'tool') {
+      if (window.AstronautDilly) window.AstronautDilly.setFocused();
+    } else if (msg.type === 'transcript') {
+      if (msg.role === 'user') {
+        if (turnOpen) { userText = ''; dillyText = ''; turnOpen = false; }
+        userText = msg.partial ? (userText + msg.text) : (msg.text || userText);
+        if ($('#ask-q')) $('#ask-q').value = userText;
+      } else {
+        turnOpen = true;
+        dillyText = msg.partial ? (dillyText + msg.text) : (msg.text || dillyText);
+      }
+      render();
+    } else if (msg.type === 'interrupted') {
+      flush();  // barge-in: drop Dilly's queued audio at once
+      if (window.AstronautDilly) window.AstronautDilly.setFocused();
+    } else if (msg.type === 'turn_complete') {
+      turnOpen = true;
+      if (window.AstronautDilly) window.AstronautDilly.flashHappy(2500);
+    } else if (msg.type === 'error') {
+      toast(msg.message || 'Live voice stopped');
+      stop();
+    }
+  }
+
+  // Resolves true once the agents service says "ready"; false when refused, offline or slow (then Web Speech is used)
+  function connect() {
+    return new Promise(resolve => {
+      let settled = false;
+      const done = ok => { if (!settled) { settled = true; clearTimeout(timer); resolve(ok); } };
+      const timer = setTimeout(() => { done(false); try { ws && ws.close(); } catch (e) {} }, 5000);
+      try { ws = new WebSocket(wsUrl()); } catch (e) { return done(false); }
+      ws.binaryType = 'arraybuffer';
+      ws.onmessage = ev => {
+        if (typeof ev.data !== 'string') { play(ev.data); return; }
+        let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+        if (msg.type === 'ready') return done(true);
+        if (msg.type === 'offline') return done(false);
+        onMessage(msg);
+      };
+      ws.onerror = () => done(false);
+      ws.onclose = () => { done(false); if (active) stop(); };
+    });
+  }
+
+  async function start() {
+    if (active) return true;
+    if (!window.AudioWorkletNode || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+    if (!(await connect())) { ws = null; return false; }
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      micCtx = new AudioContext({ sampleRate: 16000 });
+      const url = URL.createObjectURL(new Blob([DILLY_MIC_WORKLET], { type: 'application/javascript' }));
+      await micCtx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+      micNode = new AudioWorkletNode(micCtx, 'dilly-mic');
+      micNode.port.onmessage = ev => {
+        if (ws && ws.readyState === 1) ws.send(ev.data);
+        // Client-side barge-in: if user speaks clearly while Dilly is playing, flush playback immediately
+        if (playing.length > 0) {
+          const s = new Int16Array(ev.data);
+          let sum = 0;
+          for (let i = 0; i < s.length; i++) { const v = s[i] / 0x8000; sum += v * v; }
+          const rms = Math.sqrt(sum / (s.length || 1));
+          if (rms > 0.08) {
+            if (++bargeFrames >= 2) {
+              flush();
+              if (window.AstronautDilly) window.AstronautDilly.setFocused();
+            }
+          } else {
+            bargeFrames = 0;
+          }
+        }
+      };
+      micCtx.createMediaStreamSource(micStream).connect(micNode);
+      outCtx = new AudioContext({ sampleRate: 24000 }); nextAt = outCtx.currentTime;
+    } catch (e) {
+      console.warn('Live voice mic error:', e);
+      stop(); return false;
+    }
+    active = true; userText = ''; dillyText = ''; turnOpen = false; bargeFrames = 0;
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    $('#ask-mic-btn') && $('#ask-mic-btn').classList.add('listening');
+    $('#astronaut-dilly') && $('#astronaut-dilly').classList.add('voice-active');
+    if (window.AstronautDilly) window.AstronautDilly.setFocused();
+    closeAsk(); if (S.view !== 'globe') showView('globe'); render();
+    toast('Live voice on: talk to Dilly. Click the mic again to stop.');
+    return true;
+  }
+
+  function interrupt() {
+    if (!playing.length) return false;
+    flush();
+    if (window.AstronautDilly) window.AstronautDilly.setFocused();
+    return true;
+  }
+
+  function stop() {
+    const was = active; active = false;
+    flush();
+    try { ws && ws.readyState === 1 && ws.send(JSON.stringify({ type: 'close' })); } catch (e) {}
+    try { ws && ws.close(); } catch (e) {}
+    ws = null;
+    try { micNode && micNode.disconnect(); } catch (e) {}
+    micStream && micStream.getTracks().forEach(t => t.stop());
+    try { micCtx && micCtx.close(); } catch (e) {}
+    try { outCtx && outCtx.close(); } catch (e) {}
+    micNode = micStream = micCtx = outCtx = null;
+    $('#ask-mic-btn') && $('#ask-mic-btn').classList.remove('listening');
+    $('#astronaut-dilly') && $('#astronaut-dilly').classList.remove('voice-active');
+    if (was && window.AstronautDilly) window.AstronautDilly.setFloat();
+  }
+
+  return { start, stop, interrupt, get active() { return active; }, get speaking() { return playing.length > 0; } };
+})();
+
+function initDillyVoice() {
+  const micBtn = $('#ask-mic-btn');
+  const astro = $('#astronaut-dilly');
+  const askInput = $('#ask-q');
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // Live first; Web Speech + HTTP Ask Dilly when live voice is not available
+  async function startVoice() {
+    if (window.DillyLive && await window.DillyLive.start()) return;
+    if (!SpeechRec) { toast('Voice input is not supported in this browser'); return; }
+    startListening();
+  }
+
+  if (!SpeechRec) {
+    if (micBtn) micBtn.title = 'Speak to Dilly (live voice only in this browser)';
+    if (micBtn) micBtn.addEventListener('click', e => { e.stopPropagation(); if (window.DillyLive.active) window.DillyLive.stop(); else startVoice(); });
+    if (astro) astro.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.DillyLive.active) startVoice(); });
+    return;
+  }
+
+  const rec = new SpeechRec();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = 'en-US';
+
+  let isListening = false;
+  let fallbackActive = false;
+  let isSpeakingOrThinking = false;
+  let silenceTimer = null;
+  let finalAccumulatedTranscript = '';
+
+  function resetSilenceTimer() {
+    clearTimeout(silenceTimer);
+    // Wait a full 1.25s of silence so user has ample time to pause or finish sentences
+    silenceTimer = setTimeout(() => {
+      if (isListening && finalAccumulatedTranscript.trim()) {
+        commitVoiceQuery();
+      }
+    }, 1250);
+  }
+
+  function pauseRecognition() {
+    clearTimeout(silenceTimer);
+    isListening = false;
+    try { rec.stop(); } catch (e) {}
+  }
+
+  function resumeFallbackListening() {
+    isSpeakingOrThinking = false;
+    if (!fallbackActive) return;
+    // Brief guard delay so mic does not capture tail audio from speakers
+    setTimeout(() => {
+      if (fallbackActive && !isListening && !isSpeakingOrThinking) startListening(true);
+    }, 250);
+  }
+
+  function commitVoiceQuery() {
+    const q = finalAccumulatedTranscript.trim();
+    // Strict STT/TTS echo-gating: stop recognition before thinking & speaking
+    pauseRecognition();
+    if (!q) {
+      if (fallbackActive) resumeFallbackListening();
+      return;
+    }
+    isSpeakingOrThinking = true;
+    toast(`Heard: "${q}"`);
+    if (askInput) askInput.value = q;
+    if (window.AstronautDilly) window.AstronautDilly.setFocused();
+    runAsk({ k: 'free', q, onSpokenDone: resumeFallbackListening }).catch(() => resumeFallbackListening());
+  }
+
+  function startListening(isResume) {
+    try {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      finalAccumulatedTranscript = '';
+      fallbackActive = true;
+      isSpeakingOrThinking = false;
+      rec.start();
+      isListening = true;
+      if (micBtn) micBtn.classList.add('listening');
+      if (astro) astro.classList.add('voice-active');
+      if (window.AstronautDilly) window.AstronautDilly.setFocused();
+      if (!isResume) toast('Listening... Continuous voice active. Click mic again to stop.');
+    } catch(e) {}
+  }
+
+  function stopListening() {
+    fallbackActive = false;
+    isSpeakingOrThinking = false;
+    pauseRecognition();
+    window.speechSynthesis && window.speechSynthesis.cancel();
+    if (micBtn) micBtn.classList.remove('listening');
+    if (astro) astro.classList.remove('voice-active');
+    if (window.AstronautDilly) window.AstronautDilly.setFloat();
+  }
+
+  rec.onresult = function(e) {
+    if (isSpeakingOrThinking) return;
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; ++i) {
+      if (e.results[i].isFinal) {
+        finalAccumulatedTranscript += ' ' + e.results[i][0].transcript;
+      } else {
+        interim += e.results[i][0].transcript;
+      }
+    }
+    const current = (finalAccumulatedTranscript + ' ' + interim).trim();
+    if (askInput && current) {
+      askInput.value = current;
+    }
+    resetSilenceTimer();
+  };
+
+  rec.onerror = function(err) {
+    if (err.error === 'no-speech' && fallbackActive && !isSpeakingOrThinking) {
+      return;
+    }
+    if (err.error !== 'no-speech' && err.error !== 'aborted') {
+      console.warn('SpeechRecognition error:', err);
+      stopListening();
+    }
+  };
+
+  rec.onend = function() {
+    if (isListening) {
+      if (finalAccumulatedTranscript.trim()) {
+        commitVoiceQuery();
+      } else if (fallbackActive && !isSpeakingOrThinking) {
+        isListening = false;
+        setTimeout(() => { if (fallbackActive && !isSpeakingOrThinking) startListening(true); }, 200);
+      } else {
+        stopListening();
+      }
+    }
+  };
+
+  if (micBtn) {
+    micBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (window.DillyLive.active) {
+        window.DillyLive.stop();
+      } else if (fallbackActive || isListening) {
+        stopListening();
+      } else {
+        startVoice();
+      }
+    });
+  }
+
+  // Right-click or double-click Astronaut Dilly mascot to start voice input directly
+  if (astro) {
+    astro.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      if (window.DillyLive.active) window.DillyLive.stop();
+      else if (fallbackActive || isListening) stopListening();
+      else startVoice();
+    });
+  }
+}
+
 function boot(){
   if(innerWidth<=1180)view.classList.add('watch-closed');
   readColors();renderLegend();renderWatch();renderAlerts();renderReviews();renderCalib();renderSources();renderPolicies();
   initKycPortalControls();
+  initDillyVoice();
   bootSession();
   computeLayout();
   cSel.each(function(){this.style.fill=C['land-none'];});

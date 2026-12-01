@@ -2,8 +2,12 @@
 import os
 
 
+DEFAULT_LIVE_MODEL = "gemini-3.8-live"
+DEFAULT_LIVE_LOCATION = "us"
+
+
 def backend() -> str:
-  """vertex | aistudio | disabled. The Google GenAI SDK reads the same variables."""
+  """vertex | aistudio | disabled for standard agents. The Google GenAI SDK reads the same variables."""
   if os.environ.get("GOOGLE_GENAI_USE_VERTEXAI", "").lower() in ("1", "true"):
     return "vertex" if os.environ.get("GOOGLE_CLOUD_PROJECT") and os.environ.get("GOOGLE_CLOUD_LOCATION") else "disabled"
   key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or ""
@@ -21,8 +25,44 @@ def thinking_level() -> str:
   return level if level in ("MINIMAL", "LOW", "MEDIUM", "HIGH") else ""
 
 
+def live_project() -> str:
+  """Google Cloud project for Vertex AI Live (ADC locally, attached service account on Cloud Run)."""
+  return (os.environ.get("LIVE_PROJECT_ID") or os.environ.get("GOOGLE_CLOUD_PROJECT") or os.environ.get("GCP_PROJECT_ID") or "").strip()
+
+
+def live_model() -> str:
+  """Gemini Live native-audio model for Ask Dilly voice. Defaults to gemini-3.8-live; override via LIVE_MODEL_ID."""
+  return os.environ.get("LIVE_MODEL_ID", "").strip() or DEFAULT_LIVE_MODEL
+
+
+def live_location() -> str:
+  """Vertex AI region for Gemini Live (gemini-3.8-live requires us, eu, or us-central1). Defaults to us."""
+  return os.environ.get("LIVE_LOCATION", "").strip() or DEFAULT_LIVE_LOCATION
+
+
+def live_backend() -> str:
+  """vertex | aistudio | disabled for the Live voice client only.
+  Decoupled from normal AI so normal agents can stay on AI Studio while Live uses Vertex ADC in LIVE_LOCATION."""
+  if os.environ.get("LIVE_BACKEND", "").strip().lower() == "aistudio":
+    key = os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or ""
+    return "aistudio" if len(key) > 20 and not key.upper().startswith("YOUR_") else "disabled"
+  if live_project():
+    return "vertex"
+  return backend()
+
+
+def live_voice() -> str:
+  """Optional prebuilt voice name for Dilly's spoken answers (for example Puck). Empty keeps the model's default."""
+  return os.environ.get("LIVE_VOICE_NAME", "").strip()
+
+
 def ready() -> bool:
   return backend() != "disabled" and bool(model())
+
+
+def live_ready() -> bool:
+  """Voice streaming needs a live backend (Vertex ADC or AI Studio); without one the browser falls back to Web Speech + /ask."""
+  return live_backend() != "disabled" and bool(live_model())
 
 
 def internal_token() -> str:

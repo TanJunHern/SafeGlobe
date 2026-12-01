@@ -6,7 +6,7 @@ request also carries the shared token. With no model backend configured it answe
 import hmac
 import json
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import StreamingResponse
 from google.adk import __version__ as ADK_VERSION
 
@@ -51,6 +51,35 @@ async def ask_dilly(request: AskRequest) -> AskResponse:
   from .ask_dilly import ask
 
   return await ask(request)
+
+
+@app.websocket("/ws/ask-dilly")
+async def ask_dilly_live(websocket: WebSocket) -> None:
+  """Ask Dilly by voice (Gemini Live through ADK run_live). The DueDilly app proxies the browser here with the token.
+
+  Binary frames in: 16 kHz 16-bit mono PCM. Binary frames out: 24 kHz 16-bit mono PCM.
+  Text frames out: ready, transcript, tool, render_command, interrupted, turn_complete, error, offline.
+  """
+  token = websocket.headers.get("x-internal-token", "")
+  expected = settings.internal_token()
+  if not expected or not hmac.compare_digest(token, expected):
+    await websocket.close(code=4401)  # refused before the handshake completes
+    return
+  await websocket.accept()
+  if not settings.live_ready():
+    await websocket.send_json({"type": "offline", "reason": "No Gemini backend is configured for live voice. The app uses Web Speech and /ask instead."})
+    await websocket.close(code=4503)
+    return
+  from .ask_dilly import live_session
+
+  try:
+    await live_session(websocket)
+  except WebSocketDisconnect:
+    return
+  try:
+    await websocket.close()
+  except RuntimeError:
+    pass  # already closed by the browser
 
 
 @app.post("/crawler/extract", response_model=ExtractResponse, dependencies=[Depends(caller_is_duedilly), Depends(backend_ready)])

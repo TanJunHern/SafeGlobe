@@ -211,6 +211,9 @@ function startServer(port = config.port) {
       require('./services/kycService').refreshUncheckedVessels().catch(err => console.error('[DueDilly] Vessel lookup skipped:', err.message));
     });
 
+    // Ask Dilly by voice: /ws/ask-dilly is proxied to the agents service (Gemini Live through ADK)
+    require('./services/askDillyLive').attach(server);
+
     server.on('error', (err) => {
       if (err.code === 'EADDRINUSE') {
         console.error(`[DueDilly] Error: Port ${port} is already in use by another running instance of the server.`);

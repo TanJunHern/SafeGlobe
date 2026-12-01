@@ -6,6 +6,14 @@ import os
 import unittest
 
 os.environ.pop("GOOGLE_GENAI_USE_VERTEXAI", None)
+os.environ.pop("GEMINI_BACKEND", None)
+os.environ.pop("LIVE_MODEL_ID", None)
+os.environ.pop("LIVE_LOCATION", None)
+os.environ.pop("LIVE_PROJECT_ID", None)
+os.environ.pop("LIVE_BACKEND", None)
+os.environ.pop("GOOGLE_CLOUD_PROJECT", None)
+os.environ.pop("GOOGLE_CLOUD_LOCATION", None)
+os.environ.pop("GCP_PROJECT_ID", None)
 os.environ["GOOGLE_API_KEY"] = ""
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["AGENTS_MODEL"] = "test-model"
@@ -76,9 +84,187 @@ class AgentsServiceTest(unittest.TestCase):
   def test_ask_dilly_has_read_only_tools(self):
     agent = build_agent()
     names = [getattr(t, "name", getattr(t, "__name__", "")) for t in agent.tools]
-    self.assertEqual(names, ["search_counterparties", "get_case", "list_alerts", "get_risk_breakdown", "read_link"])
+    self.assertEqual(names, [
+      "search_counterparties", "get_case", "list_alerts", "get_risk_breakdown", "read_link",
+      # Screen tools: they change only the view; screening runs in the browser as the signed-in person
+      "filter_counterparties_by_risk", "open_counterparty_dossier", "trigger_counterparty_screening", "focus_globe_region",
+    ])
     for word in ("update", "delete", "create", "approve", "reject", "set_"):
       self.assertFalse(any(word in n for n in names))
+    self.assertIsNotNone(agent.before_tool_callback)
+    self.assertIsNotNone(agent.after_tool_callback)
+
+  def test_live_agent_speaks_briefly_and_has_all_tools(self):
+    from app.ask_dilly import VOICE_RULES
+
+    agent = build_agent(live=True)
+    names = [getattr(t, "name", getattr(t, "__name__", "")) for t in agent.tools]
+    self.assertEqual(names, [
+      "search_counterparties", "get_case", "list_alerts", "get_risk_breakdown", "read_link",
+      "filter_counterparties_by_risk", "open_counterparty_dossier", "trigger_counterparty_screening", "focus_globe_region",
+    ])
+    self.assertEqual(agent.model.model, settings.DEFAULT_LIVE_MODEL)
+    self.assertEqual(agent.model.model, "gemini-3.8-live")
+    text = agent.instruction(None)
+    self.assertIn(VOICE_RULES, text)
+    self.assertIn("Never say ids, square brackets", text)
+    self.assertIn("A question is never a request to screen", text)
+
+  def test_live_model_and_location_decoupled_vertex_adc(self):
+    keys = ("GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION", "GCP_PROJECT_ID", "LIVE_MODEL_ID", "LIVE_LOCATION", "LIVE_BACKEND", "GEMINI_API_KEY")
+    saved = {k: os.environ.get(k) for k in keys}
+    try:
+      for k in keys:
+        os.environ.pop(k, None)
+      self.assertEqual(settings.live_model(), "gemini-3.8-live")
+      self.assertEqual(settings.live_location(), "us")
+      self.assertEqual(settings.live_backend(), "disabled")
+      self.assertFalse(settings.live_ready())
+
+      # Normal AI stays on AI Studio while Live routes to Vertex ADC in us
+      os.environ["GEMINI_API_KEY"] = "AIzaSyExampleKeyForUnitTestOnly123456"
+      os.environ["GOOGLE_CLOUD_PROJECT"] = "safe-globe-compliance"
+      self.assertEqual(settings.backend(), "aistudio")
+      self.assertEqual(settings.live_backend(), "vertex")
+      self.assertEqual(settings.live_model(), "gemini-3.8-live")
+      self.assertEqual(settings.live_location(), "us")
+      self.assertTrue(settings.live_ready())
+
+      # Regional & model overrides work
+      os.environ["LIVE_LOCATION"] = "us-central1"
+      os.environ["LIVE_MODEL_ID"] = "gemini-live-2.5-flash-native-audio"
+      self.assertEqual(settings.live_location(), "us-central1")
+      self.assertEqual(settings.live_model(), "gemini-live-2.5-flash-native-audio")
+    finally:
+      for k, v in saved.items():
+        if v is None:
+          os.environ.pop(k, None)
+        else:
+          os.environ[k] = v
+
+  def test_spoken_answer_sanitization_and_session_persistence(self):
+    import asyncio
+    from app.ask_dilly import _SESSION_SERVICE, APP_NAME, ask, sanitize_spoken_answer
+    from app.models import AskRequest
+
+    cleaned = sanitize_spoken_answer("**Grandma's Teeth** [grandmas-teeth] triggers Policy §4.1 — see https://example.com/a")
+    self.assertNotIn("[grandmas-teeth]", cleaned)
+    self.assertNotIn("§", cleaned)
+    self.assertNotIn("**", cleaned)
+    self.assertNotIn("https://", cleaned)
+    self.assertIn("section 4.1", cleaned)
+
+    # Multi-turn session_id persistence on HTTP /ask
+    r1 = asyncio.run(ask(AskRequest(question="Open the high risks for me")))
+    self.assertTrue(r1.session_id)
+    self.assertNotIn("[", r1.spoken_answer)
+    r2 = asyncio.run(ask(AskRequest(question="Why is Grandma's consultancy a high risk?", session_id=r1.session_id)))
+    self.assertEqual(r2.session_id, r1.session_id)
+    self.assertNotIn("[grandmas-teeth]", r2.spoken_answer)
+    self.assertNotIn("§", r2.spoken_answer)
+    self.assertIn("section 4.1", r2.spoken_answer)
+    stored = asyncio.run(_SESSION_SERVICE.get_session(app_name=APP_NAME, user_id="duedilly", session_id=r1.session_id))
+    self.assertIsNotNone(stored)
+    self.assertEqual(stored.id, r1.session_id)
+
+  def test_before_tool_callback_validates_ui_arguments(self):
+    from app.ask_dilly import before_tool_callback
+
+    tool = lambda name: NS(name=name)
+    args = {"risk_level": " HIGH "}
+    self.assertIsNone(before_tool_callback(tool("filter_counterparties_by_risk"), args, None))
+    self.assertEqual(args["risk_level"], "high")
+    for level in ("low", "medium", "all"):
+      self.assertIsNone(before_tool_callback(tool("filter_counterparties_by_risk"), {"risk_level": level}, None))
+    self.assertIn("error", before_tool_callback(tool("filter_counterparties_by_risk"), {"risk_level": "extreme"}, None))
+    self.assertIn("error", before_tool_callback(tool("filter_counterparties_by_risk"), {}, None))
+    self.assertIsNone(before_tool_callback(tool("open_counterparty_dossier"), {"entity_id": "grandmas-teeth"}, None))
+    for bad in ("../etc/passwd", "", "a", "x" * 65, "id with space"):
+      self.assertIn("error", before_tool_callback(tool("open_counterparty_dossier"), {"entity_id": bad}, None))
+      self.assertIn("error", before_tool_callback(tool("trigger_counterparty_screening"), {"entity_id": bad}, None))
+    self.assertIn("error", before_tool_callback(tool("focus_globe_region"), {"query": ""}, None))
+    self.assertIsNone(before_tool_callback(tool("focus_globe_region"), {"query": "Cameroon"}, None))
+    # Read tools are not touched
+    self.assertIsNone(before_tool_callback(tool("get_case"), {"entity_id": "../x"}, None))
+
+  def test_after_tool_callback_emits_render_command(self):
+    import asyncio
+    from app import ask_dilly as ad
+
+    sent = []
+
+    async def sink(message):
+      sent.append(message)
+
+    ctx = NS(session=NS(id="s-test"))
+    ad.register_sink("s-test", sink)
+    try:
+      out = asyncio.run(ad.after_tool_callback(NS(name="filter_counterparties_by_risk"), {"risk_level": "high"}, ctx, ad.filter_counterparties_by_risk("high")))
+      self.assertEqual(sent, [{"type": "render_command", "action": {"type": "filter_risk", "payload": {"risk": "high"}}}])
+      self.assertTrue(out["rendered"])
+      self.assertNotIn("ui_action", out)
+      asyncio.run(ad.after_tool_callback(NS(name="open_counterparty_dossier"), {}, ctx, ad.open_counterparty_dossier("aurora")))
+      asyncio.run(ad.after_tool_callback(NS(name="trigger_counterparty_screening"), {}, ctx, ad.trigger_counterparty_screening("aurora", "Aurora Venture")))
+      asyncio.run(ad.after_tool_callback(NS(name="focus_globe_region"), {}, ctx, ad.focus_globe_region("Cameroon")))
+      asyncio.run(ad.after_tool_callback(NS(name="filter_counterparties_by_risk"), {}, ctx, ad.filter_counterparties_by_risk("all")))
+      self.assertEqual([m["action"]["type"] for m in sent], ["filter_risk", "select_entity", "run_screening", "focus_region", "clear_filters"])
+      self.assertEqual(sent[2]["action"]["payload"], {"entity_id": "aurora", "target": "Aurora Venture"})
+      # A read tool's answer passes through untouched
+      self.assertIsNone(asyncio.run(ad.after_tool_callback(NS(name="get_case"), {}, ctx, {"id": "aurora"})))
+      # An invalid command is never sent
+      bad = asyncio.run(ad.after_tool_callback(NS(name="x"), {}, ctx, {"ui_action": {"type": "delete_everything"}}))
+      self.assertIn("error", bad)
+      self.assertEqual(len(sent), 5)
+    finally:
+      ad.unregister_sink("s-test")
+    # No open session: nothing is sent, the model is told it was not rendered
+    out = asyncio.run(ad.after_tool_callback(NS(name="x"), {}, ctx, ad.focus_globe_region("Cameroon")))
+    self.assertFalse(out["rendered"])
+
+  def test_live_events_become_audio_and_messages(self):
+    import base64
+    from app.ask_dilly import live_event_messages
+    from google.genai import types
+
+    audio = NS(interrupted=None, content=types.Content(role="model", parts=[types.Part(inline_data=types.Blob(data=b"\x01\x02", mime_type="audio/pcm;rate=24000"))]),
+               input_transcription=None, output_transcription=types.Transcription(text="Showing high risk."), partial=True, turn_complete=None)
+    self.assertEqual(live_event_messages(audio), [
+      {"type": "audio", "data": base64.b64encode(b"\x01\x02").decode("ascii")},
+      {"type": "transcript", "role": "dilly", "text": "Showing high risk.", "partial": True},
+    ])
+    barge = NS(interrupted=True, content=None, input_transcription=None, output_transcription=None, turn_complete=True)
+    self.assertEqual(live_event_messages(barge), [{"type": "interrupted"}, {"type": "turn_complete"}])
+
+  def test_live_websocket_is_closed_to_others_and_offline_without_backend(self):
+    from starlette.websockets import WebSocketDisconnect
+
+    client = TestClient(app)
+    with self.assertRaises(WebSocketDisconnect) as refused:
+      with client.websocket_connect("/ws/ask-dilly") as ws:
+        ws.receive_json()
+    self.assertEqual(refused.exception.code, 4401)
+    with client.websocket_connect("/ws/ask-dilly", headers={"x-internal-token": "test-token"}) as ws:
+      self.assertEqual(ws.receive_json()["type"], "offline")
+    # The HTTP fallback is unchanged
+    self.assertEqual(client.post("/ask", json={"question": "hi"}, headers={"x-internal-token": "test-token"}).status_code, 503)
+
+  def test_ask_dilly_voice_actions_offline(self):
+    from app.ask_dilly import ask
+    import asyncio
+    from app.models import AskRequest
+
+    # Test 1: Explain high risk
+    res1 = asyncio.run(ask(AskRequest(question="Hey Dilly, why is Grandma's consultancy a high risk?")))
+    self.assertIn("grandmas-teeth", res1.entity_ids)
+    self.assertTrue(any(a.type == "select_entity" for a in res1.ui_actions))
+
+    # Test 2: Filter high risks
+    res2 = asyncio.run(ask(AskRequest(question="Open the high risks for me")))
+    self.assertTrue(any(a.type == "filter_risk" and a.payload.get("risk") == "high" for a in res2.ui_actions))
+
+    # Test 3: Run screening
+    res3 = asyncio.run(ask(AskRequest(question="Nice run the Grandma consultancy screening")))
+    self.assertTrue(any(a.type == "run_screening" for a in res3.ui_actions))
 
   def test_search_pages_get_a_ref_and_the_statements_google_tied_to_them(self):
     # Google returns its own redirect links, which the model never sees, so a finding cites a page by ref
