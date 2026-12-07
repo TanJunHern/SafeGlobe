@@ -143,103 +143,133 @@
     return start + (end - start) * amt;
   }
 
+  function isOverlayOpen() {
+    if (window.innerWidth <= 768) return true;
+    const big = document.getElementById('bigview');
+    if (big && !big.hidden) return true;
+    if (document.querySelector('.drawer.open')) return true;
+    if (document.querySelector('.modal:not([hidden])')) return true;
+    return false;
+  }
+
+  let wasDocked = false;
+
   function updatePhysics() {
     bobPhase += 0.045;
 
     if (!isDragging) {
-      if (isHovered) {
-        vx *= 0.85;
-        vy *= 0.85;
+      const docked = isOverlayOpen();
+      container.classList.toggle('dilly-docked', docked);
+      if (docked) {
+        const ticker = document.getElementById('ticker');
+        const tickerTop = ticker && ticker.offsetParent !== null ? ticker.getBoundingClientRect().top : (window.innerHeight - 56);
+        const dockX = Math.max(16, window.innerWidth - SIZE - 20);
+        const dockY = Math.max(72, tickerTop - SIZE - 16);
+        x = lerp(x, dockX, 0.16);
+        y = lerp(y, dockY, 0.16);
+        rotation = lerp(rotation, 0, 0.16);
+        vx = 0;
+        vy = 0;
+        wasDocked = true;
       } else {
-        const speed = Math.hypot(vx, vy);
-        if (speed > CRUISE_SPEED) {
-          vx *= DAMPING;
-          vy *= DAMPING;
-        } else if (speed < CRUISE_SPEED * 0.6) {
-          const angle = Math.atan2(vy || 0.3, vx || 0.4);
-          vx = lerp(vx, Math.cos(angle) * CRUISE_SPEED, 0.03);
-          vy = lerp(vy, Math.sin(angle) * CRUISE_SPEED, 0.03);
+        if (wasDocked) {
+          wasDocked = false;
+          if (Math.hypot(vx, vy) < 0.1) { vx = -0.45; vy = -0.35; }
         }
-      }
-
-      x += vx;
-      y += vy;
-      rotation += vr;
-
-      if (rotation > 12 || rotation < -12) {
-        vr = -vr;
-      }
-
-      // Outer border collisions
-      const bounds = getSafeBounds();
-      let hit = false;
-
-      if (x <= bounds.left) {
-        x = bounds.left;
-        vx = Math.abs(vx) * BOUNCE_RESTITUTION;
-        vr = -vr;
-        scaleX = 0.82;
-        scaleY = 1.18;
-        hit = true;
-      } else if (x >= bounds.right) {
-        x = bounds.right;
-        vx = -Math.abs(vx) * BOUNCE_RESTITUTION;
-        vr = -vr;
-        scaleX = 0.82;
-        scaleY = 1.18;
-        hit = true;
-      }
-
-      if (y <= bounds.top) {
-        y = bounds.top;
-        vy = Math.abs(vy) * BOUNCE_RESTITUTION;
-        scaleX = 1.18;
-        scaleY = 0.82;
-        hit = true;
-      } else if (y >= bounds.bottom) {
-        y = bounds.bottom;
-        vy = -Math.abs(vy) * BOUNCE_RESTITUTION;
-        scaleX = 1.18;
-        scaleY = 0.82;
-        hit = true;
-      }
-
-      // Floating UI card/element AABB collisions
-      const obstacles = getObstacleRects();
-      for (const rect of obstacles) {
-        const overlapX = Math.min(x + SIZE, rect.right) - Math.max(x, rect.left);
-        const overlapY = Math.min(y + SIZE, rect.bottom) - Math.max(y, rect.top);
-
-        if (overlapX > 0 && overlapY > 0) {
-          if (overlapX < overlapY) {
-            // Bounce horizontally off card edge
-            if (x + SIZE / 2 < rect.left + rect.width / 2) {
-              x = rect.left - SIZE;
-              vx = -Math.abs(vx) * BOUNCE_RESTITUTION;
-            } else {
-              x = rect.right;
-              vx = Math.abs(vx) * BOUNCE_RESTITUTION;
-            }
-            scaleX = 0.84;
-            scaleY = 1.16;
-          } else {
-            // Bounce vertically off card edge
-            if (y + SIZE / 2 < rect.top + rect.height / 2) {
-              y = rect.top - SIZE;
-              vy = -Math.abs(vy) * BOUNCE_RESTITUTION;
-            } else {
-              y = rect.bottom;
-              vy = Math.abs(vy) * BOUNCE_RESTITUTION;
-            }
-            scaleX = 1.16;
-            scaleY = 0.84;
+        if (isHovered) {
+          vx *= 0.85;
+          vy *= 0.85;
+        } else {
+          const speed = Math.hypot(vx, vy);
+          if (speed > CRUISE_SPEED) {
+            vx *= DAMPING;
+            vy *= DAMPING;
+          } else if (speed < CRUISE_SPEED * 0.6) {
+            const angle = Math.atan2(vy || 0.3, vx || 0.4);
+            vx = lerp(vx, Math.cos(angle) * CRUISE_SPEED, 0.03);
+            vy = lerp(vy, Math.sin(angle) * CRUISE_SPEED, 0.03);
           }
+        }
+
+        x += vx;
+        y += vy;
+        rotation += vr;
+
+        if (rotation > 12 || rotation < -12) {
           vr = -vr;
+        }
+
+        // Outer border collisions
+        const bounds = getSafeBounds();
+        let hit = false;
+
+        if (x <= bounds.left) {
+          x = bounds.left;
+          vx = Math.abs(vx) * BOUNCE_RESTITUTION;
+          vr = -vr;
+          scaleX = 0.82;
+          scaleY = 1.18;
+          hit = true;
+        } else if (x >= bounds.right) {
+          x = bounds.right;
+          vx = -Math.abs(vx) * BOUNCE_RESTITUTION;
+          vr = -vr;
+          scaleX = 0.82;
+          scaleY = 1.18;
           hit = true;
         }
-      }
 
-      if (hit) setExpression('BOUNCE');
+        if (y <= bounds.top) {
+          y = bounds.top;
+          vy = Math.abs(vy) * BOUNCE_RESTITUTION;
+          scaleX = 1.18;
+          scaleY = 0.82;
+          hit = true;
+        } else if (y >= bounds.bottom) {
+          y = bounds.bottom;
+          vy = -Math.abs(vy) * BOUNCE_RESTITUTION;
+          scaleX = 1.18;
+          scaleY = 0.82;
+          hit = true;
+        }
+
+        // Floating UI card/element AABB collisions
+        const obstacles = getObstacleRects();
+        for (const rect of obstacles) {
+          const overlapX = Math.min(x + SIZE, rect.right) - Math.max(x, rect.left);
+          const overlapY = Math.min(y + SIZE, rect.bottom) - Math.max(y, rect.top);
+
+          if (overlapX > 0 && overlapY > 0) {
+            if (overlapX < overlapY) {
+              // Bounce horizontally off card edge
+              if (x + SIZE / 2 < rect.left + rect.width / 2) {
+                x = rect.left - SIZE;
+                vx = -Math.abs(vx) * BOUNCE_RESTITUTION;
+              } else {
+                x = rect.right;
+                vx = Math.abs(vx) * BOUNCE_RESTITUTION;
+              }
+              scaleX = 0.84;
+              scaleY = 1.16;
+            } else {
+              // Bounce vertically off card edge
+              if (y + SIZE / 2 < rect.top + rect.height / 2) {
+                y = rect.top - SIZE;
+                vy = -Math.abs(vy) * BOUNCE_RESTITUTION;
+              } else {
+                y = rect.bottom;
+                vy = Math.abs(vy) * BOUNCE_RESTITUTION;
+              }
+              scaleX = 1.16;
+              scaleY = 0.84;
+            }
+            vr = -vr;
+            hit = true;
+          }
+        }
+
+        if (hit) setExpression('BOUNCE');
+      }
     }
 
     // Subtle zero-G sine-wave hover offset + thruster pulse

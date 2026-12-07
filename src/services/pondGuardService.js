@@ -25,11 +25,11 @@ const policySearch = require('./policySearch');
 const { takeDailyBudget, dailyBudgetLeft } = require('../middleware/rateLimit');
 
 const AGENTS = {
-  sanctions: { label: 'Sanctions', check: 'sanctions', categories: ['sanctions_confirmed', 'sanctions_possible'] },
+  sanctions: { label: 'Sanctions', check: 'sanctions', categories: ['sanctions_confirmed', 'sanctions_possible', 'sanctions_ubo'] },
   pep: { label: 'PEP', check: 'pep', categories: ['pep_owner', 'pep_associate'] },
   adverse_media: { label: 'Adverse media', check: 'adverse_media', categories: ['adverse_media_severe', 'adverse_media_other'] },
   ownership: { label: 'Ownership', check: 'ownership', categories: ['ownership_unclear'] },
-  country_contract: { label: 'Country and contract', check: 'country', categories: ['country_cpi_low', 'country_cpi_mid', 'contract_value_high', 'broker_intermediary'] },
+  country_contract: { label: 'Country and contract', check: 'country', categories: ['country_cpi_low', 'country_cpi_mid', 'country_prohibited', 'country_predator_high', 'contract_value_high', 'broker_intermediary'] },
   vessel_behaviour: { label: 'Vessel behaviour', check: 'vessel_behaviour', categories: ['vessel_ais_dark', 'vessel_sts_transfer', 'vessel_flag_changes'] }
 };
 const BUILT_IN_LISTS = 'Built-in sanctions and PEP data';
@@ -93,9 +93,10 @@ function gatherEvidence(db, entity, rules) {
   }
   for (const f of entity.findings || []) {
     const text = `${f.title}. ${f.detail}`;
+    const secondId = f.title === 'sanctions_confirmed' || /watchlist id|wlf-001|ogrn|so-mar-|second identifier|exact match/i.test(text);
     if (/pep|politically exposed/i.test(text)) add('pep', f.src || BUILT_IN_LISTS, text);
-    else if (/owner|ownership|holding|controlled|shareholder|nominee|state/i.test(text)) { add('ownership', f.src || 'Registry filings', text); if (/sanction|designated|restrict/i.test(text)) add('sanctions', f.src || BUILT_IN_LISTS, text); }
-    else if (/sanction|designated|list match/i.test(text)) add('sanctions', f.src || BUILT_IN_LISTS, text);
+    else if (/owner|ownership|holding|controlled|shareholder|nominee|state/i.test(text)) { add('ownership', f.src || 'Registry filings', text); if (/sanction|designated|restrict/i.test(text)) add('sanctions', f.src || BUILT_IN_LISTS, text, { second_identifier_match: secondId }); }
+    else if (/sanction|designated|list match/i.test(text)) add('sanctions', f.src || BUILT_IN_LISTS, text, { second_identifier_match: secondId });
     else if (/ais|ship-to-ship|sts|dark/i.test(text) && entity.kind === 'vessel') add('vessel_behaviour', f.src || 'AIS position feed', text);
   }
   if (entity.pep) add('pep', BUILT_IN_LISTS, `${entity.name} is recorded as a politically exposed person.`);
@@ -229,6 +230,8 @@ function vetAgentFindings(db, agent, event, evidence, { idPrefix, promptVersion,
       const cpi = typeof m.cpi === 'number';
       const meets = base.category === 'country_cpi_low' ? cpi && m.cpi < th.cpiLow
         : base.category === 'country_cpi_mid' ? cpi && m.cpi >= th.cpiLow && m.cpi < th.cpiMid
+        : base.category === 'country_prohibited' ? (m.prohibited === true || /wolf kingdom|wlf/i.test(item.text))
+        : base.category === 'country_predator_high' ? (m.predator === true || /fox kingdom|fox/i.test(item.text))
         : base.category === 'contract_value_high' ? typeof m.contract === 'number' && m.contract > th.contractValueSgd
         : m.broker === true;
       if (!meets) return reject('The cited figure does not meet this rule.');

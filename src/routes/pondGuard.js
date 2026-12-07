@@ -17,11 +17,26 @@ router.get('/status', officerOnly, (req, res) => res.json(pondGuard.status(getDb
 // POST /api/pond-guard/:entityId/screen   streams one JSON object per line: started, agent_started, agent_done, scored
 router.post('/:entityId/screen', aiRateLimit, officerOnly, async (req, res) => {
   const db = getDb();
-  if (!db.getEntityById(req.params.entityId)) return res.status(404).json({ error: 'Counterparty not found' });
+  const kycService = require('../services/kycService');
+  const rawId = req.params.entityId;
+  let entity = db.getEntityById(rawId);
+  let screenOpts = {};
+  if (!entity) {
+    const kycId = /^kyc-/i.test(rawId) && /^kyc-kyc-/i.test(rawId)
+      ? rawId.replace(/^kyc-/i, '').toUpperCase()
+      : (/^KYC-/i.test(rawId) ? rawId.toUpperCase() : null);
+    const kycReq = kycId ? db.getKycRequestById(kycId) : null;
+    if (!kycReq) return res.status(404).json({ error: 'Counterparty not found' });
+    screenOpts = {
+      subject: kycService.subjectForRequest(db, kycReq),
+      kycId: kycReq.id,
+      entityKey: kycService.entityKeyFor(kycReq)
+    };
+  }
   res.set({ 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' });
   const emit = event => { if (!res.writableEnded) res.write(JSON.stringify(event) + '\n'); };
   try {
-    await pondGuard.screenEntity(db, req.params.entityId, emit);
+    await pondGuard.screenEntity(db, rawId, emit, screenOpts);
   } catch (err) {
     console.error('[Pond-Guard] screening failed:', err);
     emit({ type: 'error', message: 'Screening could not finish. Nothing was changed.' });
@@ -38,7 +53,13 @@ router.post('/ask', aiRateLimit, authenticate, async (req, res) => {
   if (!req.user.workspace.isDemo) return res.json({ mode: 'offline', reason: 'The live Ask Dilly agent is connected to the Demo workspace only for now.' });
   try {
     const sessionId = String((req.body && (req.body.session_id || req.body.sessionId)) || '').trim().slice(0, 64) || undefined;
-    const out = await agentsClient.ask({ question, user_role: req.user.role, ...(sessionId ? { session_id: sessionId } : {}) });
+    const activeEntityId = String((req.body && (req.body.active_entity_id || req.body.activeEntityId)) || '').trim().slice(0, 64) || undefined;
+    const out = await agentsClient.ask({
+      question,
+      user_role: req.user.role,
+      ...(sessionId ? { session_id: sessionId } : {}),
+      ...(activeEntityId ? { active_entity_id: activeEntityId } : {}),
+    });
     const db = getDb();
     const links = (out.entity_ids || []).map(id => db.getEntityById(id)).filter(Boolean).map(e => ({ id: e.id, name: e.name, kind: e.kind }));
     res.json({
@@ -68,13 +89,25 @@ tools.use((req, res, next) => {
   next();
 });
 
-const brief = e => ({ id: e.id, name: e.name, kind: e.kind, role: e.role, country: e.a3 || e.flag || '', registration: e.reg || '', risk: e.risk, confidence: e.conf });
+const brief = e => ({
+  id: e.id,
+  name: e.name,
+  kind: e.kind,
+  role: e.role,
+  country: e.a3 || e.flag || '',
+  registration: e.reg || '',
+  risk: e.risk,
+  confidence: e.conf,
+  controllers: e.controllers || '',
+  trigger: e.trigger || '',
+});
 
 tools.get('/counterparties', (req, res) => {
   const q = String(req.query.q || '').toLowerCase().trim();
   const all = getDb().getAllEntities();
   const hits = q ? all.filter(e => [e.name, e.short, e.reg, e.role].some(v => String(v || '').toLowerCase().includes(q))) : all;
-  res.json({ count: hits.length, counterparties: hits.slice(0, 25).map(brief) });
+  const limit = q ? 25 : 200;
+  res.json({ count: hits.length, counterparties: hits.slice(0, limit).map(brief) });
 });
 
 tools.get('/cases/:id', (req, res) => {

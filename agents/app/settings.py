@@ -52,8 +52,8 @@ def live_backend() -> str:
 
 
 def live_voice() -> str:
-  """Optional prebuilt voice name for Dilly's spoken answers (for example Puck). Empty keeps the model's default."""
-  return os.environ.get("LIVE_VOICE_NAME", "").strip()
+  """Prebuilt voice name for Dilly's spoken answers. Defaults to Aoede (female); override via LIVE_VOICE_NAME."""
+  return os.environ.get("LIVE_VOICE_NAME", "Aoede").strip()
 
 
 def ready() -> bool:

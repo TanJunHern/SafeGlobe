@@ -85,6 +85,7 @@ class AgentsServiceTest(unittest.TestCase):
     agent = build_agent()
     names = [getattr(t, "name", getattr(t, "__name__", "")) for t in agent.tools]
     self.assertEqual(names, [
+      "get_high_risk_count", "view_company_stats", "rescreen_company", "explain_company_risk",
       "search_counterparties", "get_case", "list_alerts", "get_risk_breakdown", "read_link",
       # Screen tools: they change only the view; screening runs in the browser as the signed-in person
       "filter_counterparties_by_risk", "open_counterparty_dossier", "trigger_counterparty_screening", "focus_globe_region",
@@ -95,20 +96,93 @@ class AgentsServiceTest(unittest.TestCase):
     self.assertIsNotNone(agent.after_tool_callback)
 
   def test_live_agent_speaks_briefly_and_has_all_tools(self):
-    from app.ask_dilly import VOICE_RULES
+    from app.ask_dilly import ASK_DILLY_SYSTEM_INSTRUCTION
 
     agent = build_agent(live=True)
     names = [getattr(t, "name", getattr(t, "__name__", "")) for t in agent.tools]
     self.assertEqual(names, [
-      "search_counterparties", "get_case", "list_alerts", "get_risk_breakdown", "read_link",
-      "filter_counterparties_by_risk", "open_counterparty_dossier", "trigger_counterparty_screening", "focus_globe_region",
+      "get_high_risk_count", "view_company_stats", "rescreen_company", "explain_company_risk",
     ])
     self.assertEqual(agent.model.model, settings.DEFAULT_LIVE_MODEL)
     self.assertEqual(agent.model.model, "gemini-3.8-live")
     text = agent.instruction(None)
-    self.assertIn(VOICE_RULES, text)
-    self.assertIn("Never say ids, square brackets", text)
-    self.assertIn("A question is never a request to screen", text)
+    self.assertEqual(text, ASK_DILLY_SYSTEM_INSTRUCTION)
+    self.assertIn("ACTION 1: HIGH-RISK COUNT", text)
+    self.assertIn("ACTION 2: OPEN / VIEW COMPANY", text)
+    self.assertIn("ACTION 3: RESCREEN COMPANY", text)
+    self.assertIn("ACTION 4: EXPLAIN RISK & RECOMMENDED ACTION", text)
+    self.assertIn("Never read out raw KYC IDs", text)
+
+  def test_four_compliance_voice_tools_and_active_entity_fallback(self):
+    import asyncio
+    from unittest.mock import patch
+    from app import ask_dilly as ad
+
+    fake_entities = [
+      {"id": "kyc-kyc-2026-0019", "name": "Grandma's Consultancy Pte. Ltd.", "risk": 95, "confidence": 92, "trigger": "Big Bad Wolf UBO"},
+      {"id": "aurora", "name": "Aurora Venture", "risk": 85, "confidence": 88, "trigger": "AIS dark"},
+      {"id": "low-co", "name": "Safe Duck Supplies", "risk": 20, "confidence": 95, "trigger": "Clear"},
+    ]
+    fake_breakdown = {
+      "name": "Grandma's Consultancy Pte. Ltd.",
+      "risk": 95,
+      "route": "Escalate",
+      "findings": [
+        {"finding": "PEP / Sanctions UBO", "points": 75, "policy": "Sanctions Policy §4.1", "summary": "Affiliation with the Big Bad Wolf as its 100% UBO", "source": "Watchlist WLF-001"},
+      ],
+    }
+
+    def fake_get(path, params=None):
+      if path == "/counterparties":
+        return {"count": len(fake_entities), "counterparties": fake_entities}
+      if path == "/breakdown/kyc-kyc-2026-0019":
+        return fake_breakdown
+      if path == "/cases/kyc-kyc-2026-0019":
+        return {"counterparty": fake_entities[0], "route": "Escalate"}
+      return {"error": "not found"}
+
+    ctx = NS(session=NS(id="s-voice-4"))
+    sent = []
+
+    async def sink(msg):
+      sent.append(msg)
+
+    ad.register_sink("s-voice-4", sink)
+    try:
+      with patch.object(ad, "_get", side_effect=fake_get):
+        # 1. High-risk count
+        c = ad.get_high_risk_count()
+        self.assertEqual(c["count"], 2)
+        self.assertEqual([x["kyc_id"] for x in c["high_risk_companies"]], ["kyc-kyc-2026-0019", "aurora"])
+
+        # 2. View company stats (fuzzy name -> KYC ID + active entity stored + render_command emitted)
+        v_raw = ad.view_company_stats("Grandma's Consultancy", tool_context=ctx)
+        self.assertEqual(v_raw["kyc_id"], "kyc-kyc-2026-0019")
+        self.assertEqual(v_raw["status"], "opened")
+        v_cb = asyncio.run(ad.after_tool_callback(NS(name="view_company_stats"), {}, ctx, v_raw))
+        self.assertEqual(v_cb["company_name"], "Grandma's Consultancy Pte. Ltd.")
+        self.assertEqual(v_cb["kyc_id"], "kyc-kyc-2026-0019")
+        self.assertTrue(v_cb["rendered"])
+        self.assertEqual(sent[-1], {"type": "render_command", "action": {"type": "select_entity", "payload": {"entity_id": "kyc-kyc-2026-0019", "company_name": "Grandma's Consultancy Pte. Ltd."}}})
+
+        # 3. Rescreen company with omitted name -> falls back to active_entity_id
+        r_raw = ad.rescreen_company("", tool_context=ctx)
+        self.assertEqual(r_raw["kyc_id"], "kyc-kyc-2026-0019")
+        self.assertEqual(r_raw["status"], "rescreening_started")
+        r_cb = asyncio.run(ad.after_tool_callback(NS(name="rescreen_company"), {}, ctx, r_raw))
+        self.assertEqual(r_cb["status"], "rescreening_started")
+        self.assertEqual(sent[-1]["action"]["type"], "run_screening")
+
+        # 4. Explain company risk with omitted name -> falls back to active_entity_id
+        ex = ad.explain_company_risk("", tool_context=ctx)
+        self.assertEqual(ex["score"], 95)
+        self.assertIn("Big Bad Wolf", ex["reason_summary"])
+        self.assertIn("Sanctions Policy §4.1", ex["violated_policy"])
+        self.assertEqual(ex["sources"], ["Watchlist WLF-001"])
+        self.assertTrue(ex["recommended_action"])
+    finally:
+      ad.unregister_sink("s-voice-4")
+      ad._ACTIVE_ENTITY.pop("s-voice-4", None)
 
   def test_live_model_and_location_decoupled_vertex_adc(self):
     keys = ("GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION", "GCP_PROJECT_ID", "LIVE_MODEL_ID", "LIVE_LOCATION", "LIVE_BACKEND", "GEMINI_API_KEY")

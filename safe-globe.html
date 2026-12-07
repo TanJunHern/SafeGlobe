@@ -1,7 +1,9 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DueDilly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..700&family=Roboto+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a full-bleed chart table. The map is the ground; instrument panels float on it like
    cards pinned to a navigator's desk. Rail + top bar frame it; drawers slide over from the right. */
@@ -11,6 +13,7 @@
   --line:#EADFC4; --line-2:#D9CBA8;
   --fg:#2E2A33; --fg-2:#4A4552; --fg-3:#6B6573;
   --accent:#1F6F6B; --accent-hi:#2A8580; --accent-soft:rgba(31,111,107,.12); --on-accent:#FFFDF7;
+  --pond-accent:#0E7490; --pond-accent-2:#0891B2; --pond-glow:rgba(14,116,144,.28);
   --brand-yellow:#F6DD8E; --brand-orange:#EE8B3A;
   --glass:rgba(255,253,247,.88);
   --ocean:#DCEBE8; --ocean-hi:#E8F2F0; --land-none:#EFE6D2; --land-edge:#FFFDF7; --grat:rgba(46,42,51,.07); --atmo:rgba(31,111,107,.22);
@@ -21,9 +24,9 @@
   --cov-1:#5E7991; --cov-2:#9DB0C1; --cov-3:#D5DCE2;
   --shadow:0 1px 2px rgba(48,36,24,.06),0 10px 28px rgba(48,36,24,.09);
   --shadow-lg:0 2px 6px rgba(48,36,24,.08),0 24px 60px rgba(48,36,24,.16);
-  --f-display:"Fredoka","Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-body:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --f-display:"Google Sans Flex",-apple-system,BlinkMacSystemFont,sans-serif;
+  --f-body:"Google Sans Flex",-apple-system,BlinkMacSystemFont,sans-serif;
+  --f-mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --r:14px; --r-sm:9px;
   /* Motion (Material 3 easing and duration tokens; spring is Dilly's cartoon overshoot) */
   --ease-emph:cubic-bezier(.2,0,0,1); --ease-decel:cubic-bezier(.05,.7,.1,1); --ease-accel:cubic-bezier(.3,0,.8,.15); --ease-spring:cubic-bezier(.34,1.56,.64,1);
@@ -35,6 +38,7 @@
   --line:#2A3638; --line-2:#3A4A4C;
   --fg:#F2EEE6; --fg-2:#C9CFCD; --fg-3:#A9B3B2;
   --accent:#3FA39C; --accent-hi:#57B8B1; --accent-soft:rgba(63,163,156,.16); --on-accent:#0F1718;
+  --pond-accent:#22D3EE; --pond-accent-2:#38BDF8; --pond-glow:rgba(34,211,238,.28);
   --glass:rgba(27,36,38,.86);
   --ocean:#152022; --ocean-hi:#1B282A; --land-none:#26302F; --land-edge:#121A1B; --grat:rgba(242,238,230,.055); --atmo:rgba(63,163,156,.26);
   --low-soft:#2C4030; --low:#6E9F6A; --mid-soft:#4F3D1D; --mid:#E0A23A; --high-soft:#4D2A25; --high:#D9604F;
@@ -46,16 +50,16 @@
   color-scheme:dark;
 }
 
-html{height:100%;box-sizing:border-box}
+html{height:100%;box-sizing:border-box;overflow-x:hidden}
 *,*::before,*::after{box-sizing:inherit}
-body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body);-webkit-font-smoothing:antialiased;font-feature-settings:"ss01"}
+body{height:100%;margin:0;overflow:hidden;overflow-x:hidden;background:var(--bg);color:var(--fg);font:14px/1.45 var(--f-body);font-optical-sizing:auto;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
-:focus-visible{outline:2px solid var(--brand-orange);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:2px solid var(--pond-accent);outline-offset:2px;border-radius:6px}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ic.sm{width:14px;height:14px}
-.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em;overflow-wrap:break-word}
 .num{font-variant-numeric:tabular-nums}
 .eyebrow{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3);font-weight:500}
 .muted{color:var(--fg-2)}
@@ -74,19 +78,19 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .ws-switch:hover{background:var(--surface-2)}
 .search{position:relative;flex:1 1 360px;max-width:520px;min-width:0}
 .search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--fg-3)}
-.search input{width:100%;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);padding:0 40px 0 36px;outline:none;font-size:13.5px;transition:border-color .15s,background .15s}
+.search input{width:100%;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);padding:0 40px 0 36px;outline:none;font-size:13.5px;transition:border-color .15s,background .15s,box-shadow .15s}
 .search input::placeholder{color:var(--fg-3)}
-.search input:focus{border-color:var(--accent);background:var(--surface)}
+.search input:focus{border-color:var(--pond-accent);box-shadow:0 0 0 3px var(--pond-glow);background:var(--surface)}
 .search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%)}
 .results{position:absolute;left:0;right:0;top:42px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;z-index:40;max-height:60vh;overflow:auto}
 .results button{display:flex;width:100%;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;text-align:left}
 .results button:hover,.results button.on{background:var(--surface-2)}
 .results .r-sub{margin-left:auto;font-size:12px;color:var(--fg-3);white-space:nowrap}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:6px}
-.ask-btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:500;font-size:13px;white-space:nowrap;transition:transform .15s}
-.ask-btn:hover{transform:translateY(-1px)}
+.ask-btn{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 12px;border-radius:999px;background:var(--fg);color:var(--bg);font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 0 1px color-mix(in srgb,var(--pond-accent) 35%,transparent),0 2px 10px var(--pond-glow);transition:transform .15s,box-shadow .15s}
+.ask-btn:hover{transform:translateY(-1px);box-shadow:0 0 0 1.5px var(--pond-accent-2),0 4px 16px var(--pond-glow)}
 .ask-btn kbd{border-color:transparent;background:rgba(127,127,127,.25);color:inherit;opacity:.8}
-.ask-btn .spark{color:var(--accent-hi)}
+.ask-btn .spark{color:var(--pond-accent-2)}
 .vessel-toggle-wrap{display:flex;align-items:center;gap:7px;height:36px;padding:0 10px 0 9px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-2);cursor:pointer;user-select:none;transition:background .15s,border-color .15s}
 .vessel-toggle-wrap:hover{background:var(--surface-3);border-color:var(--line)}
 .vessel-toggle-wrap .ship-ic{color:var(--accent);width:20px;height:20px;flex:none}
@@ -97,8 +101,9 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .dilly-state{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .dilly-row{display:flex;align-items:center;gap:12px}
 .ask-avatar{margin-bottom:6px}
-#wtabs button{gap:4px}
-#wtabs .ic.duck{width:18px;height:18px}
+#wtabs{width:100%;box-sizing:border-box;display:flex;gap:2px}
+#wtabs button{flex:1 1 auto;min-width:0;padding:0 6px;gap:4px;white-space:nowrap}
+#wtabs .ic.duck{width:16px;height:16px;flex-shrink:0}
 .vessel-toggle-wrap .vessel-toggle-lbl{font-size:12.5px;font-weight:500;color:var(--fg);white-space:nowrap}
 .icon-btn{position:relative;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--fg-2)}
 .icon-btn:hover{background:var(--surface-2);color:var(--fg)}
@@ -107,7 +112,7 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .rail{grid-area:rail;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-right:1px solid var(--line);background:var(--surface)}
 .rail button{width:48px;padding:8px 0 6px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--fg-3);font-size:10px;font-weight:500;position:relative}
 .rail button:hover{color:var(--fg);background:var(--surface-2)}
-.rail button.on{color:var(--accent);background:var(--accent-soft)}
+.rail button.on{color:var(--pond-accent);background:color-mix(in srgb,var(--pond-accent) 13%,transparent)}
 .rail .ic{width:20px;height:20px}
 .rail .count{position:absolute;top:3px;right:5px;font-size:9px;background:var(--high);color:#fff;border-radius:7px;padding:0 4px;line-height:14px}
 .rail .spacer{flex:1}
@@ -117,8 +122,8 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 
 /* ---------- panels ---------- */
 .panel{background:var(--glass);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
-.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap;border:1px solid transparent}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;border:1px solid transparent}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 .pill.plain::before{display:none}
 .q-escalate{color:var(--high-ink);background:color-mix(in srgb,var(--high) 13%,transparent)}
 .q-investigate{color:var(--mid-ink);background:color-mix(in srgb,var(--mid) 15%,transparent)}
@@ -128,13 +133,15 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .b-mid{color:var(--mid-ink);background:color-mix(in srgb,var(--mid) 15%,transparent)}
 .b-high{color:var(--high-ink);background:color-mix(in srgb,var(--high) 13%,transparent)}
 .b-none{color:var(--fg-3);background:var(--surface-2)}
-.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;background:var(--surface-2);color:var(--fg-2);white-space:nowrap;border:1px solid var(--line)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:11.5px;background:var(--surface-2);color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;border:1px solid var(--line)}
 .agent{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--accent);white-space:nowrap}
 .agent::before{content:"";width:7px;height:7px;border-radius:2px;background:currentColor;transform:rotate(45deg)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:13px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 16px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:13px;font-weight:500;white-space:nowrap;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s}
 .btn:hover{background:var(--surface-2)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .btn.primary:hover{background:var(--accent-hi);border-color:var(--accent-hi)}
+.btn[data-pg="screen"]{box-shadow:0 0 0 1px color-mix(in srgb,var(--pond-accent) 40%,transparent),0 2px 10px var(--pond-glow)}
+.btn[data-pg="screen"]:hover{box-shadow:0 0 0 1.5px var(--pond-accent-2),0 4px 16px var(--pond-glow)}
 .btn.dark{background:var(--fg);border-color:var(--fg);color:var(--bg)}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--fg-2)}
 .btn.ghost:hover{background:var(--surface-2);color:var(--fg)}
@@ -189,7 +196,7 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .vessel.sel .v-halo{opacity:.3}
 .vessel .v-label,.pin .p-label{font:500 11px var(--f-body);fill:var(--fg);paint-order:stroke;stroke:var(--ocean);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none;opacity:0;transition:opacity .2s}
 .vessel .v-label{font-family:var(--f-mono);font-size:10px}
-.show-labels .p-label,.pin.sel .p-label,.pin:hover .p-label,.vessel.sel .v-label,.vessel:hover .v-label,.show-labels .v-label{opacity:1}
+.pin.sel .p-label,.pin:hover .p-label,.show-labels .pin.st-escalate .p-label,.vessel.sel .v-label,.vessel:hover .v-label,.show-labels .vessel.st-escalate .v-label{opacity:1}
 .pin{cursor:pointer}
 .pin .p-inner{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .pin:hover .p-inner,.pin.sel .p-inner{transform:scale(1.25)}
@@ -240,32 +247,32 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .tt-score b{font-family:var(--f-display);font-size:28px;line-height:1;font-weight:600}
 
 /* floating instruments */
-.globe-view{--wl:328px;--dr:0px}
+.globe-view{--wl:396px;--dr:0px}
 .globe-view.watch-closed{--wl:14px}
 .globe-view.drawer-open{--dr:466px}
 .globe-view.drawer-open .kpis,.globe-view.has-answer .legend{opacity:0;pointer-events:none}
 .kpis{position:absolute;z-index:5;top:14px;left:var(--wl);display:flex;align-items:stretch;padding:4px;gap:0;transition:left .35s ease,opacity .3s ease}
 .kpi{padding:7px 14px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
 .kpi+.kpi{border-left:1px solid var(--line)}
-.kpi b{font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
-.kpi small{font-size:11px;color:var(--fg-3);white-space:nowrap}
-.kpi .kpi-sub{font-size:11px;color:var(--fg-2);white-space:nowrap}
+.kpi b{font-family:var(--f-mono);font-weight:500;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi small{font-size:11px;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kpi-sub{font-size:11px;color:var(--fg-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .watch-toggle{position:absolute;z-index:6;top:14px;left:14px;height:40px;padding:0 12px;display:none;align-items:center;gap:8px;font-weight:500;font-size:13px}
 .watch-closed .watch-toggle{display:flex}
 .watch-closed .kpis{left:150px}
-.watch{position:absolute;z-index:6;top:14px;left:14px;bottom:14px;width:300px;display:flex;flex-direction:column;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.watch{position:absolute;z-index:6;top:14px;left:14px;bottom:14px;width:368px;display:flex;flex-direction:column;overflow:hidden;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
 .watch-closed .watch{transform:translateX(-110%);opacity:0;pointer-events:none}
 .watch-head{padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
-.watch-title{display:flex;align-items:center;justify-content:space-between}
+.watch-title{display:flex;align-items:center;justify-content:space-between;min-width:0}
 .watch-title h2{margin:0;font-family:var(--f-display);font-weight:600;font-size:19px}
 .watch-filter{position:relative}
-.watch-filter input{width:100%;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:0 10px 0 30px;font-size:12.5px;outline:none}
-.watch-filter input:focus{border-color:var(--accent)}
+.watch-filter input{width:100%;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--surface);padding:0 10px 0 30px;font-size:12.5px;outline:none;transition:border-color .15s,box-shadow .15s}
+.watch-filter input:focus{border-color:var(--pond-accent);box-shadow:0 0 0 3px var(--pond-glow)}
 .watch-filter .ic{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--fg-3)}
 .tabs{display:flex;gap:2px}
 .tabs button{flex:1;height:28px;border-radius:7px;font-size:11.5px;font-weight:500;color:var(--fg-2);display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
-.tabs button span{font-family:var(--f-mono);font-size:10px;color:var(--fg-3)}
-.tabs button.on{background:var(--surface);color:var(--fg);box-shadow:0 0 0 1px var(--line)}
+.tabs button span{font-family:var(--f-mono);font-size:10px;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.tabs button.on{background:color-mix(in srgb,var(--pond-accent) 12%,var(--surface));color:var(--pond-accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--pond-accent) 40%,var(--line))}
 .watch-list{flex:1;overflow:auto;padding:6px;overscroll-behavior:contain}
 .w-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:10px;transition:background .15s}
 .w-item:hover{background:var(--surface-2)}
@@ -286,6 +293,21 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .layers-btn.on{color:var(--accent)}
 .layers{width:264px;padding:12px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 170px);overflow-y:auto}
 .layers h3{margin:2px 2px 6px;font-size:11px}
+.l-index{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:6px 8px;margin:2px 0 4px}
+.l-index summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-2);user-select:none;padding:2px 2px}
+.l-index summary::-webkit-details-marker{display:none}
+.l-index summary .l-idx-chev{transition:transform .18s ease;opacity:.7;font-size:11px}
+.l-index[open] summary .l-idx-chev{transform:rotate(180deg)}
+.l-index-body{display:flex;flex-direction:column;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.l-sprite-lbl{display:flex;align-items:center;gap:8px;min-width:0}
+.l-sprite-ic{width:22px;height:22px;flex-shrink:0;object-fit:contain}
+.l-sprite-cnt{font-family:var(--f-mono,monospace);font-size:10.5px;color:var(--fg-3);margin-left:4px;font-variant-numeric:tabular-nums}
+.l-tier-key{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;padding-top:5px;border-top:1px dashed var(--line);font-size:10.5px;color:var(--fg-3)}
+.l-tier-key span{display:inline-flex;align-items:center;gap:4px}
+.l-tier-key i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.pin .p-sprite{pointer-events:none;transition:transform .16s ease}
+.pin:hover .p-sprite,.pin.sel .p-sprite{transform:scale(1.16)}
+.pin .p-ring,.pin .p-core{display:none}
 .l-row{display:flex;align-items:center;gap:10px;padding:7px 4px;border-radius:8px}
 .l-row label{flex:1;display:flex;flex-direction:column;cursor:pointer;font-size:13px;font-weight:500}
 .l-row label small{font-weight:400;font-size:11px;color:var(--fg-3)}
@@ -332,8 +354,8 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .crv-refresh p{margin:0 4px;font-size:11px;color:var(--fg-3)}
 
 .ticker{position:absolute;z-index:5;left:var(--wl);right:calc(320px + var(--dr));bottom:14px;height:36px;display:flex;align-items:center;gap:10px;padding:0 6px 0 12px;overflow:hidden;transition:left .35s ease,right .4s cubic-bezier(.2,.8,.2,1)}
-.ticker .live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--accent);white-space:nowrap;text-transform:uppercase}
-.ticker .live i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1.6s ease-in-out infinite}
+.ticker .live{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--pond-accent);white-space:nowrap;text-transform:uppercase}
+.ticker .live i{width:7px;height:7px;border-radius:50%;background:var(--pond-accent-2);box-shadow:0 0 8px var(--pond-glow);animation:blink 1.6s ease-in-out infinite}
 @keyframes blink{50%{opacity:.25}}
 .ticker-track{flex:1;min-width:0;position:relative;height:100%}
 .ticker-item{position:absolute;inset:0;display:flex;align-items:center;gap:10px;font-size:12.5px;white-space:nowrap;overflow:hidden;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;text-align:left}
@@ -352,8 +374,8 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .dr-ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line);color:var(--fg-2);flex:none}
 .dr-ico .ic{width:20px;height:20px}
 .dr-title{flex:1;min-width:0}
-.dr-title h2{margin:0;font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.15;text-wrap:balance}
-.dr-title p{margin:3px 0 0;font-size:12.5px;color:var(--fg-2)}
+.dr-title h2{margin:0;font-family:var(--f-display);font-weight:600;font-size:22px;line-height:1.15;text-wrap:balance;overflow-wrap:break-word}
+.dr-title p{margin:3px 0 0;font-size:12.5px;color:var(--fg-2);overflow-wrap:break-word}
 .dr-close{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--fg-3);flex:none}
 .dr-close:hover{background:var(--surface-2);color:var(--fg)}
 .dr-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -366,20 +388,20 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .dr-body{flex:1;overflow:auto;padding:16px 18px 22px;display:flex;flex-direction:column;gap:18px;overscroll-behavior:contain}
 .dr-foot{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:var(--surface)}
 .dr-foot .btn{flex:1 1 auto}
-.sec{display:flex;flex-direction:column;gap:10px}
-.sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec{display:flex;flex-direction:column;gap:10px;min-width:0}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .sec-h h3{margin:0;font-size:13px;font-weight:600}
 .meters{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.meter{padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.meter .m-top{display:flex;align-items:baseline;justify-content:space-between}
-.meter b{font-family:var(--f-display);font-size:26px;font-weight:600;line-height:1}
-.meter b small{font-size:13px;color:var(--fg-3);font-family:var(--f-body)}
+.meter{padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.meter .m-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0}
+.meter b{font-family:var(--f-mono);font-size:26px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.meter b small{font-size:13px;color:var(--fg-3);font-family:var(--f-mono)}
 .bar{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.route-card{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line)}
+.route-card{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:12px;border:1px solid var(--line)}
 .mini-matrix{width:76px;height:76px}
 .route-card h4{margin:0 0 2px;font-size:14px}
-.route-card p{margin:0;font-size:12.5px;color:var(--fg-2)}
+.route-card p{margin:0;font-size:12.5px;color:var(--fg-2);overflow-wrap:break-word}
 .factors{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .factors li{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:12.5px;color:var(--fg-2);align-items:start}
 .factors li b{font-family:var(--f-mono);font-size:12px;width:18px;height:18px;border-radius:5px;display:grid;place-items:center}
@@ -400,10 +422,10 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .scale .mark{position:absolute;top:1px;width:2px;height:20px;background:var(--fg);border-radius:1px;transform:translateX(-1px)}
 .scale .avg{position:absolute;top:5px;width:1px;height:12px;background:var(--fg-3)}
 .scale .lbl{position:absolute;top:18px;font:10px var(--f-mono);color:var(--fg-3);transform:translateX(-50%);white-space:nowrap}
-.finding{padding:12px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
-.finding-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.finding h4{margin:0;font-size:13.5px;font-weight:600}
-.finding p{margin:0;font-size:12.5px;color:var(--fg-2)}
+.finding{padding:12px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:7px;min-width:0}
+.finding-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.finding h4{margin:0;font-size:13.5px;font-weight:600;overflow-wrap:break-word}
+.finding p{margin:0;font-size:12.5px;color:var(--fg-2);overflow-wrap:break-word}
 .finding-meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .conf{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--fg-2);white-space:nowrap}
 .conf .cbar{width:44px;height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
@@ -427,10 +449,10 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .statement{border-radius:12px;border:1px solid var(--line);overflow:hidden}
 .statement-head{padding:10px 12px;background:var(--surface-2);display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-2);flex-wrap:wrap}
 .statement blockquote{margin:0;padding:12px 14px;font-family:var(--f-display);font-size:16px;line-height:1.45;border-bottom:1px solid var(--line)}
-.claim{padding:10px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;border-bottom:1px solid var(--line)}
+.claim{padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-bottom:1px solid var(--line)}
 .claim:last-child{border-bottom:0}
-.claim q{font-size:13px;font-weight:500;quotes:"\201C" "\201D"}
-.claim p{grid-column:1/-1;margin:0;font-size:12px;color:var(--fg-2)}
+.claim q{font-size:13px;font-weight:500;quotes:"\201C" "\201D";overflow-wrap:break-word}
+.claim p{grid-column:1/-1;margin:0;font-size:12px;color:var(--fg-2);overflow-wrap:break-word}
 .tc-consistent{color:var(--low-ink);background:color-mix(in srgb,var(--low) 15%,transparent)}
 .tc-unverified{color:var(--slate);background:color-mix(in srgb,var(--slate) 16%,transparent)}
 .tc-contradicted{color:var(--high-ink);background:color-mix(in srgb,var(--high) 13%,transparent)}
@@ -538,8 +560,8 @@ kbd{font-family:var(--f-mono);font-size:10.5px;padding:1px 5px;border-radius:5px
 .page-head h1{margin:0;font-family:var(--f-display);font-weight:600;font-size:34px;letter-spacing:-.01em;line-height:1.1}
 .page-head p{margin:6px 0 0;color:var(--fg-2);max-width:62ch;text-wrap:pretty}
 .stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.stat{padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
-.stat b{font-family:var(--f-display);font-weight:600;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat{padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat b{font-family:var(--f-mono);font-weight:500;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
 .stat small{font-size:12px;color:var(--fg-2)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
 .card-h{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -606,11 +628,11 @@ button.ml-pred:hover{color:var(--accent)}
 .doc-thumb i.hl{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
 .rule{padding:14px 16px;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;border-bottom:1px solid var(--line);align-items:start}
 .rule:last-child{border-bottom:0}
-.rule .rid{font-family:var(--f-mono);font-size:11.5px;color:var(--fg-3);padding-top:2px}
-.rule h3{margin:0;font-size:13.5px;font-weight:500;line-height:1.4}
-.rule p{margin:4px 0 0;font-size:12px;color:var(--fg-2)}
+.rule .rid{font-family:var(--f-mono);font-size:11.5px;color:var(--fg-3);padding-top:2px;font-variant-numeric:tabular-nums}
+.rule h3{margin:0;font-size:13.5px;font-weight:500;line-height:1.4;overflow-wrap:break-word}
+.rule p{margin:4px 0 0;font-size:12px;color:var(--fg-2);overflow-wrap:break-word}
 .rule .rmeta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.callout{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
+.callout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
 .callout .ic{grid-row:span 2;margin-top:2px}
 .callout.gap .ic{color:var(--slate)} .callout.conflict .ic{color:var(--high-ink)}
 .callout b{font-size:13.5px}
@@ -623,7 +645,7 @@ button.ml-pred:hover{color:var(--accent)}
 [data-rev-pane][hidden]{display:none}
 .card[data-rev-pane="matrix"] .card-b{max-width:560px}
 .pg{gap:8px}
-.pg-agent{padding:8px 10px;border-radius:10px;border:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.pg-agent{padding:8px 10px;border-radius:10px;border:1px solid var(--line);display:flex;flex-direction:column;gap:5px;min-width:0}
 .pg-agent.waiting{opacity:.55}
 /* Ducks in a row: one duckling per agent, sitting on the pond line. Faded while waiting, bobbing while
    reading, hops into line when it has an answer (dilly-motion.js) */
@@ -636,47 +658,47 @@ button.ml-pred:hover{color:var(--accent)}
 .bv-sheet{width:min(1320px,96vw);height:min(90vh,900px);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden;outline:none;animation:rise var(--dur-m) var(--ease-decel)}
 .bv-head{display:flex;align-items:center;gap:14px;padding:18px 24px 14px;border-bottom:1px solid var(--line)}
 .bv-t{flex:1;min-width:0}
-.bv-head h2{margin:2px 0 0;font:600 26px/1.15 var(--f-display)}
-.bv-head p{margin:4px 0 0;font-size:13px;color:var(--fg-2)}
+.bv-head h2{margin:2px 0 0;font:600 26px/1.15 var(--f-display);overflow-wrap:break-word}
+.bv-head p{margin:4px 0 0;font-size:13px;color:var(--fg-2);overflow-wrap:break-word}
 .bv-body{flex:1;overflow:auto;padding:22px 24px 28px;font-size:14px}
 .bv-h{margin:0 0 10px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-3);font-weight:500}
 /* Pond-Guard: a top band (Dilly, the sources read, the result), then the agents side by side, full width */
 .pgb-band{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
-.pgb-dilly{display:flex;align-items:center;gap:12px}
+.pgb-dilly{display:flex;align-items:center;gap:12px;min-width:0}
 .pgb-dilly img{width:96px;height:96px;flex:none}
 .pgb-dilly b{font:600 19px var(--f-display)}
 .pgb-dilly small{font-size:12.5px;color:var(--fg-2)}
 .pgb-src ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.pgb-src li{font-size:12.5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);overflow-wrap:anywhere}
+.pgb-src li{font-size:12.5px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);overflow-wrap:break-word}
 .pgb-src li small{margin-left:6px;color:var(--fg-3);font-size:11.5px}
 .pgb-src a{color:var(--accent)}
 .pgb-res-in{display:flex;align-items:center;gap:14px}
-.pgb-res-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:230px}
-.pgb-res-txt p{margin:0;font-size:12.5px;color:var(--fg-2)}
+.pgb-res-txt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:230px;min-width:0}
+.pgb-res-txt p{margin:0;font-size:12.5px;color:var(--fg-2);overflow-wrap:break-word}
 .pgb-route{font:600 18px var(--f-display)}
 .pgb-pose{width:64px;height:64px;flex:none}
 .pgb-ring{position:relative;width:120px;height:120px;flex:none}
 .pgb-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.pgb-ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 38px var(--f-display)}
+.pgb-ring b{position:absolute;inset:0;display:grid;place-items:center;font:500 38px var(--f-mono);font-variant-numeric:tabular-nums}
 .pgb-ring small{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:11.5px;color:var(--fg-3)}
 .pgb-agents{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:12px}
 .pgb-col{border:1px solid var(--line);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;background:var(--surface);min-width:0;transition:opacity var(--dur-m)}
 .pgb-col.waiting{opacity:.5}
 .pgb-ic{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;align-self:center;background:var(--surface-2);border:2px solid var(--line);color:var(--accent)}
 .pgb-ic>.ic{width:26px;height:26px}
-.pgb-col.running .pgb-ic::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent);animation:spin .9s linear infinite}
-.pgb-badge{position:absolute;right:-7px;top:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:grid;place-items:center;color:#fff;font:600 12px var(--f-body);border:2px solid var(--surface)}
+.pgb-col.running .pgb-ic::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px solid transparent;border-top-color:var(--pond-accent);border-right-color:var(--pond-accent-2);animation:spin .9s linear infinite}
+.pgb-badge{position:absolute;right:-7px;top:-7px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;display:grid;place-items:center;color:#fff;font:600 12px var(--f-mono);font-variant-numeric:tabular-nums;border:2px solid var(--surface)}
 .pgb-badge .ic{width:14px;height:14px;stroke:#fff;stroke-width:2.4}
 .pgb-badge.ok{background:var(--low)}.pgb-badge.hit{background:var(--mid)}.pgb-badge.high{background:var(--high)}.pgb-badge.no{background:var(--slate)}
-.pgb-col h4{margin:0;text-align:center;font:600 15px/1.2 var(--f-display)}
+.pgb-col h4{margin:0;text-align:center;font:600 15px/1.2 var(--f-display);overflow-wrap:break-word}
 .pgb-st{text-align:center;font-size:12px;color:var(--fg-2)}
-.pgb-f{border-radius:10px;background:var(--surface-2);padding:9px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:5px;overflow-wrap:anywhere}
+.pgb-f{border-radius:10px;background:var(--surface-2);padding:9px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:5px;min-width:0;overflow-wrap:break-word}
 .pgb-f.no{opacity:.6}
-.pgb-f>b{display:flex;justify-content:space-between;gap:6px;font-size:13px}
-.pgb-f .pts{font-family:var(--f-mono);color:var(--high-ink);white-space:nowrap}
-.pgb-f blockquote{margin:0;padding:4px 8px;border-left:3px solid var(--line-2);color:var(--fg-2);font-size:12px}
-.pgb-f small{color:var(--fg-3);font-size:11.5px}
-.pgb-f a{color:var(--accent)}
+.pgb-f>b{display:flex;justify-content:space-between;gap:6px;font-size:13px;min-width:0}
+.pgb-f .pts{font-family:var(--f-mono);font-variant-numeric:tabular-nums;color:var(--high-ink);white-space:nowrap}
+.pgb-f blockquote{margin:0;padding:4px 8px;border-left:3px solid var(--line-2);color:var(--fg-2);font-size:12px;overflow-wrap:break-word}
+.pgb-f small{color:var(--fg-3);font-size:11.5px;overflow-wrap:break-word}
+.pgb-f a{color:var(--accent);overflow-wrap:break-word}
 .pgb-sum{margin-top:22px;display:flex;flex-direction:column;gap:12px}
 .pgb-sum .card-ish{padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2)}
 .pgb-sum h3{margin:0 0 6px;font:600 17px var(--f-display)}
@@ -690,8 +712,8 @@ button.ml-pred:hover{color:var(--accent)}
 .mlb-counts b{font:600 34px/1 var(--f-display)}
 .mlb-counts small{font-size:12px;color:var(--fg-3)}
 .mlb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.mlb-card{text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--surface);font-size:13px}
-.mlb-card:hover{border-color:var(--accent)}
+.mlb-card{text-align:left;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;background:var(--surface);font-size:13px;min-width:0}
+.mlb-card:hover{border-color:var(--pond-accent)}
 .mlb-card>b{font:600 15px var(--f-display)}
 .mlb-meter{display:block;height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden}
 .mlb-meter i{display:block;height:100%;background:var(--accent);transform-origin:left}
@@ -700,7 +722,7 @@ button.ml-pred:hover{color:var(--accent)}
 .mlb-chip.alarm{color:var(--slate);background:var(--slate-soft)}
 .mlb-chip.agrees{color:var(--low-ink);background:color-mix(in srgb,var(--low) 15%,transparent)}
 .mlb-case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.mlb-box{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.mlb-box{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .mlb-box p{margin:0}
 .mlb-big{font:600 44px/1 var(--f-display)}
 .mlb-why{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
@@ -757,17 +779,17 @@ button.ml-pred:hover{color:var(--accent)}
 /* Risk scoring: pipeline strip, "Why <score>?" panel, scoring rules editor, recommendation alert */
 .pipe{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .pipe li{display:flex;flex-direction:column;gap:2px;padding:7px 6px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line);min-width:0}
-.pipe li b{font-family:var(--f-mono);font-size:10px;color:var(--accent)}
+.pipe li b{font-family:var(--f-mono);font-size:10px;color:var(--accent);font-variant-numeric:tabular-nums}
 .pipe li span{font-size:11.5px;font-weight:600}
-.pipe li small{font-size:10.5px;color:var(--fg-3);overflow-wrap:anywhere}
-.why{gap:10px}
-.why-row{display:grid;grid-template-columns:44px 1fr;gap:10px;padding:10px;border-radius:10px;border:1px solid var(--line)}
-.why-pts{font-family:var(--f-mono);font-size:14px;color:var(--high-ink);align-self:start}
-.why-row h4{margin:0;font-size:13px;font-weight:600}
-.why-row p{margin:2px 0 0;font-size:12.5px;color:var(--fg-2)}
-.why-row blockquote,.sugg blockquote{margin:6px 0;padding:5px 9px;border-left:3px solid var(--line-2);font-size:12px;color:var(--fg-2);background:var(--surface-2);border-radius:0 6px 6px 0}
-.why-row small{display:block;font-size:11.5px;color:var(--fg-3)}
-.why-row a{color:var(--accent)}
+.pipe li small{font-size:10.5px;color:var(--fg-3);overflow-wrap:break-word}
+.why{gap:10px;min-width:0}
+.why-row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px;border-radius:10px;border:1px solid var(--line);min-width:0}
+.why-pts{font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-size:14px;color:var(--high-ink);align-self:start}
+.why-row h4{margin:0;font-size:13px;font-weight:600;overflow-wrap:break-word}
+.why-row p{margin:2px 0 0;font-size:12.5px;color:var(--fg-2);overflow-wrap:break-word}
+.why-row blockquote,.sugg blockquote{margin:6px 0;padding:5px 9px;border-left:3px solid var(--line-2);font-size:12px;color:var(--fg-2);background:var(--surface-2);border-radius:0 6px 6px 0;overflow-wrap:break-word}
+.why-row small{display:block;font-size:11.5px;color:var(--fg-3);overflow-wrap:break-word}
+.why-row a{color:var(--accent);overflow-wrap:break-word}
 .crawl-row{display:grid;grid-template-columns:1fr auto;gap:10px 16px;padding:12px 0;border-top:1px solid var(--line)}
 .crawl-row:first-child{border-top:0;padding-top:0}
 .crawl-row h3{margin:0;font-size:13.5px;font-weight:600}
@@ -814,7 +836,7 @@ button.ml-pred:hover{color:var(--accent)}
 .rules-sugg{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--mid) 45%,transparent);background:color-mix(in srgb,var(--mid) 10%,transparent)}
 .rules-sugg h3{margin:0;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:center}
 .rules-sugg>p{margin:0;font-size:12px}
-.sugg{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:12.5px}
+.sugg{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:10px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;min-width:0}
 .sugg p{margin:2px 0 0;color:var(--fg-2)}
 .sugg-act{display:flex;gap:6px;flex:none}
 #rules-card.flash{box-shadow:0 0 0 3px var(--mid)}
@@ -837,10 +859,15 @@ button.ml-pred:hover{color:var(--accent)}
   .stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ask-btn .lbl,.ask-btn kbd,.vessel-toggle-lbl{display:none}
 }
-@media (max-width:760px){
-  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:52px minmax(0,1fr) 58px;grid-template-areas:"top" "stage" "rail"}
+@media (max-width:768px){
+  html,body{overflow-x:hidden}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:56px minmax(0,1fr) 58px;grid-template-areas:"top" "stage" "rail"}
   .brand{display:none}
-  .topbar{padding:0 10px;gap:8px}
+  .topbar{padding:0 10px;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .topbar::-webkit-scrollbar{display:none}
+  .top-actions{flex:none;gap:6px}
+  .ask-btn,.topbar-mic-btn,.vessel-toggle-wrap,#intake-open{min-height:40px;height:40px}
+  .ask-btn .lbl{display:inline}
   .wordmark b{font-size:18px}
   .wordmark{display:none}
   .search{flex:1 1 auto}
@@ -848,22 +875,36 @@ button.ml-pred:hover{color:var(--accent)}
   #theme-btn,.avatar{display:none}
   .rail{flex-direction:row;justify-content:space-around;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--line)}
   .rail .spacer,.rail .rail-extra{display:none}
-  .rail button{width:auto;flex:1;max-width:84px}
-  .globe-view{--dr:0px}
-  .watch{left:10px;right:10px;width:auto;top:10px;bottom:10px;z-index:9}
-  .watch-toggle{top:10px;left:10px}
+  .rail button{width:auto;flex:1;max-width:84px;min-height:40px}
+  .globe-view{--dr:0px;--wl:0px}
+  .watch{position:fixed;left:0;right:0;top:auto;bottom:58px;width:100vw;max-width:100vw;height:min(74vh,560px);border-radius:18px 18px 0 0;z-index:25;transform:none}
+  .watch-closed .watch{transform:translateY(110%);opacity:0;pointer-events:none}
+  .watch-toggle{top:10px;left:10px;min-height:40px}
   .map-ctl{top:10px;right:10px}
   .map-ctl .seg button span{display:none}
-  .legend{left:10px;right:auto;bottom:10px;width:min(260px,calc(100% - 20px));padding:10px 12px}
+  .legend{left:10px;right:auto;bottom:10px;width:min(260px,calc(100vw - 20px));padding:10px 12px}
   .legend .legend-keys small,.legend .legend-src{display:none}
   .ticker{display:none}
-  .drawer{top:auto;left:0;right:0;bottom:0;width:auto;height:76%;border-radius:18px 18px 0 0;transform:translateY(105%)}
+  .drawer{position:fixed;top:auto;left:0;right:0;bottom:58px;width:100vw;max-width:100vw;height:min(78vh,620px);border-radius:18px 18px 0 0;z-index:28;transform:translateY(110%)}
+  .drawer.open{transform:none}
   .answer{left:10px;right:10px;width:auto;bottom:10px;max-height:60%}
-  .page{padding:20px 16px 32px}
+  .page{padding:20px 14px 32px}
   .page-head h1{font-size:28px}
   .layers{width:min(264px,calc(100vw - 20px))}
-  .modal{padding-top:8vh}
+  .modal{padding:4vh 10px 12px}
+  .modal.bigview{padding:2vh 2.5vw}
+  .bv-sheet{width:95vw;max-width:95vw;height:min(92vh,100dvh);border-radius:18px}
+  .pgb-band{grid-template-columns:minmax(0,1fr);gap:14px}
+  .pgb-agents{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .conn-types{grid-template-columns:minmax(0,1fr)}
+  #dilly-voice-pill{width:calc(100vw - 24px);bottom:68px;border-radius:16px}
+}
+@media (max-width:480px){
+  .pgb-agents{grid-template-columns:minmax(0,1fr)}
+  .bv-sheet{width:100vw;max-width:100vw;height:100dvh;border-radius:0;border:0}
+  .modal.bigview{padding:0}
+  .stat-row{grid-template-columns:minmax(0,1fr)}
+  .meters{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
@@ -1156,14 +1197,163 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
 /* Compliance Officer Side-by-Side Review Drawer */
 .triage-drawer-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;padding:14px 0}
 @media (max-width: 1024px){.triage-drawer-grid{grid-template-columns:1fr}}
-.triage-col{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.triage-col{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .triage-col-head{font-size:10.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-3);padding-bottom:8px;border-bottom:1px solid var(--line)}
 .policy-flag-item{padding:9px 12px;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);font-size:11.5px}
+
+/* Compliance Priority Feed, Slide-Over Dossier, Override Modal & Undo Snackbar */
+.comp-metrics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.comp-metrics-grid .card{min-width:0}
+.comp-view-seg{display:inline-flex;align-items:center;padding:3px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);gap:2px;flex-shrink:0}
+.comp-view-seg button{height:30px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--fg-2);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.comp-view-seg button:hover{color:var(--fg)}
+.comp-view-seg button.on{background:var(--surface);color:var(--pond-accent,var(--accent));font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px color-mix(in srgb,var(--pond-accent,var(--accent)) 28%,transparent)}
+#view-compliance.pf-mode .page{scroll-snap-type:y proximity}
+#comp-feed-wrap[hidden]{display:none}
+#comp-feed-bar{position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;margin:0 auto 14px;max-width:680px;border-radius:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.pf-bar-meta{display:flex;align-items:center;gap:10px;min-width:0}
+.pf-bar-count{font-size:12.5px;font-weight:600;color:var(--fg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pf-bar-hint{font-size:11px;color:var(--fg-3);white-space:nowrap}
+.pf-bar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+#comp-feed-list{display:flex;flex-direction:column;gap:16px;padding-bottom:72px}
+.pf-card{position:relative;width:100%;max-width:680px;margin:0 auto;border-radius:16px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);padding:18px 20px;display:flex;flex-direction:column;gap:14px;scroll-snap-align:start;scroll-margin-top:68px;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform,opacity;transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .22s ease,border-color .18s ease,box-shadow .18s ease;overflow:hidden}
+.pf-card.dragging{transition:none;cursor:grabbing;box-shadow:var(--shadow-lg)}
+.pf-card.fly-right{transform:translateX(120%) rotate(8deg)!important;opacity:0!important;pointer-events:none}
+.pf-card.fly-left{transform:translateX(-120%) rotate(-8deg)!important;opacity:0!important;pointer-events:none}
+.pf-card.tier-0,.pf-card.tier-1{border-left:4px solid var(--high)}
+.pf-card.tier-2{border-left:4px solid var(--mid)}
+.pf-card.tier-3{border-left:4px solid var(--low)}
+.pf-card.decided{opacity:.88;border-left:4px solid var(--line-2)}
+.pf-swipe-overlay{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;opacity:0;z-index:4;border-radius:inherit}
+.pf-swipe-overlay.approve{background:color-mix(in srgb,var(--low) 16%,transparent);border:2px solid var(--low)}
+.pf-swipe-overlay.reject{background:color-mix(in srgb,var(--high) 16%,transparent);border:2px solid var(--high)}
+.pf-swipe-stamp{padding:8px 18px;border-radius:10px;font-size:18px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:2.5px solid currentColor;background:color-mix(in srgb,var(--surface) 90%,transparent)}
+.pf-swipe-overlay.approve .pf-swipe-stamp{color:var(--low-ink);transform:rotate(-8deg)}
+.pf-swipe-overlay.reject .pf-swipe-stamp{color:var(--high-ink);transform:rotate(8deg)}
+.pf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.pf-head-left{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.pf-rank-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-rank-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.pf-rank-pill.t-high{background:color-mix(in srgb,var(--high) 14%,transparent);color:var(--high-ink)}
+.pf-rank-pill.t-mid{background:color-mix(in srgb,var(--mid) 15%,transparent);color:var(--mid-ink)}
+.pf-rank-pill.t-low{background:color-mix(in srgb,var(--low) 14%,transparent);color:var(--low-ink)}
+.pf-rank-pill.t-done{background:var(--surface-2);color:var(--fg-3)}
+.pf-name{margin:0;font-size:17px;font-weight:600;color:var(--fg);line-height:1.25;overflow-wrap:break-word}
+.pf-sub{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--fg-2)}
+.pf-sub .mono{color:var(--accent);font-weight:600}
+.pf-verdict{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.pf-verdict.v-high{background:color-mix(in srgb,var(--high) 8%,var(--surface-2));border-color:color-mix(in srgb,var(--high) 26%,var(--line))}
+.pf-verdict.v-mid{background:color-mix(in srgb,var(--mid) 8%,var(--surface-2));border-color:color-mix(in srgb,var(--mid) 26%,var(--line))}
+.pf-verdict-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.pf-meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pf-meta-box{padding:9px 11px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);min-width:0;display:flex;flex-direction:column;gap:2px}
+.pf-meta-box small{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--fg-3)}
+.pf-meta-box b{font-size:13px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-meta-box span{font-size:11px;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf-rules{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pf-rules-list{display:flex;flex-wrap:wrap;gap:6px}
+.pf-rule-pill{font-family:var(--f-mono,monospace);font-size:11px;padding:4px 8px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);color:var(--accent);overflow-wrap:break-word;max-width:100%}
+.pf-rule-pill.none{color:var(--fg-3);font-family:inherit}
+.pf-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.pf-act-btn{min-height:40px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s,border-color .15s,transform .12s}
+.pf-act-btn:hover{background:var(--surface-2)}
+.pf-act-btn:active{transform:scale(.98)}
+.pf-act-btn.reject{color:var(--high-ink);border-color:color-mix(in srgb,var(--high) 45%,var(--line))}
+.pf-act-btn.reject:hover{background:color-mix(in srgb,var(--high) 12%,var(--surface))}
+.pf-act-btn.inspect{color:var(--pond-accent,var(--accent));border-color:color-mix(in srgb,var(--pond-accent,var(--accent)) 40%,var(--line))}
+.pf-act-btn.inspect:hover{background:color-mix(in srgb,var(--pond-accent,var(--accent)) 10%,var(--surface))}
+.pf-act-btn.approve{background:var(--low);color:#fff;border-color:var(--low)}
+.pf-act-btn.approve:hover{filter:brightness(1.06)}
+.pf-act-btn kbd{font-family:var(--f-mono,monospace);font-size:10px;padding:1px 5px;border-radius:4px;border:1px solid currentColor;opacity:.7;line-height:1.2}
+.pf-decided-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+
+/* Slide-Over Compliance Dossier Drawer */
+#comp-dossier-backdrop{position:fixed;inset:0;z-index:880;background:rgba(10,16,18,.38);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#comp-dossier-backdrop[hidden]{display:none}
+#comp-dossier-drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);z-index:900;background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .24s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+#comp-dossier-drawer.open{transform:translateX(0);pointer-events:auto}
+.cd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--surface)}
+.cd-head-info{min-width:0;flex:1}
+.cd-head-info h2{margin:2px 0;font-size:18px;font-weight:600;color:var(--fg);overflow-wrap:break-word}
+.cd-body{flex:1;overflow-y:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.cd-section{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cd-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-3);padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cd-pg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cd-pg-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px;min-width:0;font-size:11.5px}
+.cd-pg-card h4{margin:0;font-size:12.5px;font-weight:600;color:var(--fg)}
+.cd-pg-card .pgb-ic{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cd-pg-card .pgb-st{font-size:11px;color:var(--fg-3)}
+.cd-foot{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+
+/* High-Risk Override Modal */
+#comp-override-modal{z-index:960}
+#comp-override-modal .sheet{max-width:480px;width:min(480px,100%)}
+#comp-override-reason{width:100%;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);padding:9px 11px;font-size:13px;resize:vertical;outline:none;font-family:inherit}
+#comp-override-reason:focus{border-color:var(--pond-accent,var(--accent))}
+
+/* 5-Second Undo Snackbar */
+#comp-undo-bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:970;min-width:min(420px,calc(100vw - 24px));max-width:calc(100vw - 24px);background:var(--surface);color:var(--fg);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--shadow-lg);overflow:hidden;display:flex;flex-direction:column}
+#comp-undo-bar[hidden]{display:none}
+.undo-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;font-size:12.5px}
+.undo-row b{font-weight:600}
+.undo-btn{height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--pond-accent,var(--accent));background:color-mix(in srgb,var(--pond-accent,var(--accent)) 12%,var(--surface));color:var(--pond-accent,var(--accent));font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+.undo-btn:hover{background:color-mix(in srgb,var(--pond-accent,var(--accent)) 20%,var(--surface))}
+.undo-prog{height:3px;width:100%;background:var(--surface-3)}
+.undo-prog-fill{height:100%;width:100%;background:var(--pond-accent,var(--accent));transform-origin:left center;transition:transform 5s linear}
+@media (max-width:768px){
+  #view-compliance .page{overflow-x:hidden}
+  .emp-head-actions{flex-wrap:wrap}
+  .comp-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #comp-quick-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;padding-bottom:2px}
+  #comp-quick-filters::-webkit-scrollbar{display:none}
+  #comp-quick-filters .emp-chip{flex-shrink:0;min-height:36px}
+  .comp-filter-right{width:100%;justify-content:space-between}
+  .comp-filter-right .emp-search-wrap{flex:1;min-width:0}
+  .comp-filter-right .emp-search-wrap input{width:100%;min-height:38px}
+  .comp-view-seg button{min-height:36px;padding:0 10px}
+  #comp-feed-bar{padding:8px 12px}
+  .pf-bar-hint{display:none}
+  .pf-card{padding:14px 14px;border-radius:14px}
+  .pf-meta-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pf-act-btn{min-height:44px;font-size:12px}
+  .pf-act-btn kbd{display:none}
+  #comp-dossier-drawer{width:100vw;border-left:0}
+  #comp-undo-bar{bottom:70px;width:calc(100vw - 20px);min-width:0}
+}
+@media (max-width:480px){
+  .cd-pg-grid{grid-template-columns:minmax(0,1fr)}
+  .pf-meta-grid{grid-template-columns:minmax(0,1fr)}
+  .pf-actions{gap:7px}
+}
 
 /* Voice-to-Action Super Agent */
 #ask-mic-btn.listening{color:#E05A5A;animation:pulseMic 1.2s infinite alternate}
 @keyframes pulseMic{from{transform:scale(1);opacity:0.9}to{transform:scale(1.22);opacity:1}}
-#astronaut-dilly.voice-active{filter:drop-shadow(0 0 14px rgba(31,111,107,0.75))}
+#astronaut-dilly.dilly-docked{z-index:950}
+#astronaut-dilly.voice-active{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--accent) 65%,transparent))}
+#astronaut-dilly.voice-listening::before,#astronaut-dilly.voice-speaking::before,#astronaut-dilly.voice-speaking::after{content:'';position:absolute;inset:-8px;border-radius:50%;pointer-events:none}
+#astronaut-dilly.voice-listening::before{border:2.5px solid color-mix(in srgb,var(--high) 85%,transparent);animation:dillyWaveRing 1.5s ease-out infinite}
+#astronaut-dilly.voice-speaking::before{border:2.5px solid var(--accent);animation:dillyWaveRing 1.1s ease-out infinite}
+#astronaut-dilly.voice-speaking::after{border:2px solid color-mix(in srgb,var(--accent) 60%,transparent);animation:dillyWaveRing 1.1s ease-out .45s infinite}
+@keyframes dillyWaveRing{0%{transform:scale(0.85);opacity:0.95}100%{transform:scale(1.55);opacity:0}}
+.topbar-mic-btn{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:9999px;border:1px solid var(--line-2);background:var(--surface);color:var(--fg);font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .18s}
+.topbar-mic-btn:hover{border-color:var(--accent);color:var(--accent)}
+.topbar-mic-btn .mic-dot{width:8px;height:8px;border-radius:50%;background:var(--fg-3);flex-shrink:0;transition:background .18s}
+.topbar-mic-btn.listening{background:color-mix(in srgb,var(--high) 14%,var(--surface));border-color:var(--high);color:var(--high-ink)}
+.topbar-mic-btn.listening .mic-dot{background:var(--high);box-shadow:0 0 0 4px color-mix(in srgb,var(--high) 25%,transparent);animation:pulseMic 1s infinite alternate}
+.topbar-mic-btn.speaking{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.topbar-mic-btn.speaking .mic-dot{background:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 28%,transparent);animation:pulseMic .7s infinite alternate}
+#dilly-voice-pill{position:fixed;z-index:1200;left:50%;bottom:60px;transform:translateX(-50%);width:min(560px,calc(100vw - 140px));padding:10px 14px;border-radius:9999px;background:color-mix(in srgb,var(--surface) 95%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;font-size:12.5px;line-height:1.4}
+#dilly-voice-pill[hidden]{display:none}
+#dilly-voice-pill .vp-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0}
+#dilly-voice-pill.listening .vp-badge{background:color-mix(in srgb,var(--high) 15%,transparent);color:var(--high-ink)}
+#dilly-voice-pill.speaking .vp-badge{background:var(--accent-soft);color:var(--accent)}
+#dilly-voice-pill .vp-dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulseMic .9s infinite alternate}
+#dilly-voice-pill .vp-lines{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#dilly-voice-pill .vp-user{color:var(--fg-2);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dilly-voice-pill .vp-dilly{color:var(--fg);font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dilly-voice-pill .vp-stop{border:0;background:transparent;color:var(--fg-3);cursor:pointer;padding:2px 4px;border-radius:6px;font-size:14px;line-height:1;flex-shrink:0}
+#dilly-voice-pill .vp-stop:hover{color:var(--fg);background:var(--surface-2)}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1211,6 +1401,16 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
     <symbol id="i-google" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/></symbol>
   </defs>
 </svg>
+
+<!-- Floating Live Voice Transcript Pill (visible even above modals) -->
+<div id="dilly-voice-pill" hidden role="status" aria-live="polite">
+  <span class="vp-badge"><span class="vp-dot"></span><span id="vp-state">Listening</span></span>
+  <div class="vp-lines">
+    <div class="vp-user" id="vp-user">Speak to Dilly…</div>
+    <div class="vp-dilly" id="vp-dilly" hidden></div>
+  </div>
+  <button class="vp-stop" id="vp-stop" type="button" title="Stop voice">✕</button>
+</div>
 
 <!-- Living Mascot: Astronaut Dilly v3 -->
 <div id="astronaut-dilly" title="Ask Dilly" style="position: fixed; top: 0; left: 0; width: 72px; height: 72px; z-index: 900; cursor: grab; user-select: none; touch-action: none; will-change: transform;">
@@ -1354,6 +1554,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
     </div>
     <div class="top-actions">
       <button class="ask-btn" id="ask-open" type="button"><svg class="ic spark"><use href="#i-spark"/></svg><span class="lbl">Ask Dilly</span><kbd>⌘K</kbd></button>
+      <button class="topbar-mic-btn" id="topbar-mic-btn" type="button" title="Talk to Ask Dilly (Live Voice)"><span class="mic-dot"></span><svg class="ic sm"><use href="#i-mic"/></svg><span id="topbar-mic-lbl">Voice</span></button>
       <label class="vessel-toggle-wrap" for="vessel-toggle-btn" title="Toggle live vessel tracking and route path lines">
         <img class="ic duck ship-ic" src="/assets/ducklings/duckling_icon.svg" alt="" aria-hidden="true">
         <span class="vessel-toggle-lbl">Vessels</span>
@@ -1412,7 +1613,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
           </div>
         </div>
         <div class="watch-list" id="wlist"></div>
-        <div class="w-foot"><span id="w-foot-subset">Demo subset of 1,284</span><span>Sorted by route</span></div>
+        <div class="w-foot"><span id="w-foot-subset">Showing 0 entities</span><span>Sorted by route</span></div>
       </aside>
 
       <div class="map-ctl" id="map-ctl">
@@ -1433,8 +1634,31 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
           <div class="crv-list" id="crv-list"></div>
           <div class="l-sep"></div>
           <h3 class="eyebrow">Overlays</h3>
-          <div class="l-row"><label for="ly-org">Organisations<small>Registered and operating addresses</small></label><span class="switch"><input id="ly-org" type="checkbox" checked><span></span></span></div>
-          <div class="l-row"><label for="ly-ves">Vessels<small>Live AIS position and voyage track</small></label><span class="switch"><input id="ly-ves" type="checkbox" checked><span></span></span></div>
+          <details class="l-index" id="pond-index" open>
+            <summary>
+              <span>Pond Index · Sprites <b class="l-sprite-cnt" id="idx-tot-n">0</b></span>
+              <span class="l-idx-chev" aria-hidden="true">▾</span>
+            </summary>
+            <div class="l-index-body">
+              <div class="l-row">
+                <label for="ly-org" class="l-sprite-lbl"><img class="l-sprite-ic" src="/assets/duedilly_pond_sprites/svg/stone_safe.svg" alt=""><span>Organisations <span class="l-sprite-cnt" id="idx-org-n">0</span><small>Stone · Registered entities</small></span></label>
+                <span class="switch"><input id="ly-org" type="checkbox" checked><span></span></span>
+              </div>
+              <div class="l-row">
+                <label for="ly-ves" class="l-sprite-lbl"><img class="l-sprite-ic" src="/assets/duedilly_pond_sprites/svg/duck_safe.svg" alt=""><span>Vessels <span class="l-sprite-cnt" id="idx-ves-n">0</span><small>Duck · Live AIS &amp; tracks</small></span></label>
+                <span class="switch"><input id="ly-ves" type="checkbox" checked><span></span></span>
+              </div>
+              <div class="l-row">
+                <label for="ly-per" class="l-sprite-lbl"><img class="l-sprite-ic" src="/assets/duedilly_pond_sprites/svg/typha_safe.svg" alt=""><span>Individuals <span class="l-sprite-cnt" id="idx-per-n">0</span><small>Typha · People &amp; UBOs</small></span></label>
+                <span class="switch"><input id="ly-per" type="checkbox" checked><span></span></span>
+              </div>
+              <div class="l-tier-key" aria-label="Sprite risk colors">
+                <span><i style="background:#7EB87A"></i>Safe</span>
+                <span><i style="background:#E0A23A"></i>Elevated</span>
+                <span><i style="background:#D9604F"></i>Danger</span>
+              </div>
+            </div>
+          </details>
           <div class="l-row"><label for="ly-arc">Duckling trail<small>Web agent · registry, filing, news</small></label><span class="switch"><input id="ly-arc" type="checkbox" checked><span></span></span></div>
           <div class="l-row"><label for="ly-wx"><span>Pond forecast <span class="beta">BETA</span></span><small>Forecast agent · 90-day outlook</small></label><span class="switch"><input id="ly-wx" type="checkbox"><span></span></span></div>
           <div class="l-row"><label for="ly-lbl">Country names</label><span class="switch"><input id="ly-lbl" type="checkbox" checked><span></span></span></div>
@@ -1533,7 +1757,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
           <div class="card-h"><h2>Scoring rules: points table and confidence formula</h2><span class="chip" id="rules-badge">Defaults</span></div>
           <div class="card-b rules" id="rules-body"></div>
         </div>
-        <p class="demo-note">Demo data. Organisations, people, vessels, cases and alerts are fictional. Country scores are Transparency International's CPI 2025.</p>
+        <p class="demo-note">Country scores are Transparency International's CPI 2025.</p>
       </div></div>
     </section>
 
@@ -1780,7 +2004,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
         </div>
 
         <!-- Global Metrics Cards -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+        <div class="comp-metrics-grid">
           <div class="card" style="padding:16px">
             <small class="faint" style="font-size:11px;text-transform:uppercase">Total Submissions</small>
             <b id="comp-metric-total" style="font-size:22px;display:block;margin-top:4px">0</b>
@@ -1812,7 +2036,11 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
             <button class="emp-chip" data-filter="approved" type="button">Approved</button>
             <button class="emp-chip" data-filter="rejected" type="button">Rejected</button>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="comp-filter-right" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="comp-view-seg" id="comp-view-seg" role="tablist" aria-label="Compliance queue layout">
+              <button class="on" data-comp-view="feed" role="tab" aria-selected="true" type="button">Priority Feed</button>
+              <button data-comp-view="table" role="tab" aria-selected="false" type="button">Table</button>
+            </div>
             <div class="emp-search-wrap">
               <svg class="ic sm"><use href="#i-search"/></svg>
               <input type="text" id="comp-search-input" placeholder="Search ID, counterparty, employee..." autocomplete="off">
@@ -1820,34 +2048,50 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
           </div>
         </div>
 
-        <!-- Triage Data Table -->
-        <div class="kyc-table-wrap">
-          <table class="kyc-table" id="comp-kyc-table">
-            <thead>
-              <tr>
-                <th>KYC ID</th>
-                <th>Submission Date</th>
-                <th>Submitted By</th>
-                <th>Counterparty</th>
-                <th>Type</th>
-                <th>Country</th>
-                <th>Contract Value</th>
-                <th>Screening Result</th>
-                <th>AI Risk Chip</th>
-                <th>DDQ Status</th>
-                <th>Request Status</th>
-                <th>Triage Action</th>
-              </tr>
-            </thead>
-            <tbody id="comp-table-body">
-              <tr><td colspan="12" style="text-align:center;padding:30px;color:var(--fg-3)">Loading compliance triage queue...</td></tr>
-            </tbody>
-          </table>
+        <!-- Priority Feed View -->
+        <div id="comp-feed-wrap">
+          <div id="comp-feed-bar">
+            <div class="pf-bar-meta">
+              <span class="pf-bar-count" id="comp-feed-progress">Viewing Priority #0 of 0</span>
+              <span class="pf-bar-hint">Swipe ← Reject · → Approve · Space Inspect</span>
+            </div>
+            <div class="pf-bar-actions">
+              <button class="btn sm" id="comp-feed-next" type="button">Next Priority ↓</button>
+            </div>
+          </div>
+          <div id="comp-feed-list" aria-live="polite"></div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--fg-3);padding:4px 2px">
-          <span id="comp-count-summary">Showing 0 requests</span>
-          <span>Click any row to open side-by-side compliance review & triage drawer</span>
+        <!-- Triage Data Table -->
+        <div id="comp-table-section" hidden>
+          <div class="kyc-table-wrap">
+            <table class="kyc-table" id="comp-kyc-table">
+              <thead>
+                <tr>
+                  <th>KYC ID</th>
+                  <th>Submission Date</th>
+                  <th>Submitted By</th>
+                  <th>Counterparty</th>
+                  <th>Type</th>
+                  <th>Country</th>
+                  <th>Contract Value</th>
+                  <th>Screening Result</th>
+                  <th>AI Risk Chip</th>
+                  <th>DDQ Status</th>
+                  <th>Request Status</th>
+                  <th>Triage Action</th>
+                </tr>
+              </thead>
+              <tbody id="comp-table-body">
+                <tr><td colspan="12" style="text-align:center;padding:30px;color:var(--fg-3)">Loading compliance triage queue...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--fg-3);padding:4px 2px">
+            <span id="comp-count-summary">Showing 0 requests</span>
+            <span>Click any row to open side-by-side compliance review & triage drawer</span>
+          </div>
         </div>
       </div></div>
     </section>
@@ -2604,6 +2848,57 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
   </div>
 </div>
 
+<!-- Compliance Slide-Over Dossier Drawer (6-Agent Pond-Guard Breakdown) -->
+<div id="comp-dossier-backdrop" hidden></div>
+<aside class="drawer" id="comp-dossier-drawer" aria-label="Case Dossier" aria-hidden="true">
+  <div class="cd-head">
+    <div class="cd-head-info">
+      <div class="eyebrow" id="cd-eyebrow">Compliance Dossier</div>
+      <h2 id="cd-name">—</h2>
+      <div class="pf-sub" id="cd-sub"></div>
+    </div>
+    <button class="dr-close" id="cd-close" type="button" aria-label="Close dossier"><svg class="ic"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="cd-body" id="cd-body"></div>
+  <div class="cd-foot">
+    <button class="btn" id="cd-act-reject" type="button" style="color:var(--high-ink);border-color:var(--high)"><svg class="ic sm"><use href="#i-close"/></svg>Reject</button>
+    <button class="btn primary" id="cd-act-approve" type="button" style="background:var(--low);color:#fff;border-color:var(--low)"><svg class="ic sm"><use href="#i-check"/></svg>Approve</button>
+    <button class="btn" id="cd-open-full" type="button" style="margin-left:auto">Full Review Modal</button>
+  </div>
+</aside>
+
+<!-- High-Risk Override Guardrail Modal -->
+<div class="modal" id="comp-override-modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="High-Risk Approval Override">
+    <div class="sheet-head">
+      <div style="flex:1">
+        <div class="eyebrow" style="color:var(--high-ink)">High-Risk Override Required</div>
+        <h2 id="comp-override-title" style="margin:2px 0">Confirm Policy Override</h2>
+        <p class="faint" id="comp-override-sub" style="margin:0;font-size:12px">This counterparty carries a High Risk or Sanctions flag. Record an audit rationale before approving.</p>
+      </div>
+      <button class="dr-close" id="comp-override-close" type="button" aria-label="Cancel"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet-body" style="gap:10px;padding:16px 20px">
+      <label for="comp-override-reason" style="font-size:12px;font-weight:600">Audit Justification (required, min 8 characters)</label>
+      <textarea id="comp-override-reason" rows="3" placeholder="Explain mitigating controls, senior compliance sign-off, or false-positive verification..."></textarea>
+      <small id="comp-override-err" style="color:var(--high-ink);font-size:11.5px;display:none">Please enter at least 8 characters of audit rationale.</small>
+    </div>
+    <div class="sheet-foot" style="gap:8px;justify-content:flex-end">
+      <button class="btn ghost" id="comp-override-cancel" type="button">Cancel</button>
+      <button class="btn primary" id="comp-override-confirm" type="button" style="background:var(--high);color:#fff;border-color:var(--high)">Confirm Override & Approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- 5-Second Undo Snackbar -->
+<div id="comp-undo-bar" hidden role="status" aria-live="polite">
+  <div class="undo-row">
+    <span id="comp-undo-msg">Decision queued</span>
+    <button class="undo-btn" id="comp-undo-btn" type="button">Undo</button>
+  </div>
+  <div class="undo-prog"><div class="undo-prog-fill" id="comp-undo-fill"></div></div>
+</div>
+
 <!-- Persona Switcher / Logout Modal -->
 <div class="modal" id="persona-modal" hidden>
   <div class="sheet" style="max-width:480px" role="dialog" aria-modal="true" aria-label="Switch User Persona">
@@ -2678,7 +2973,7 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
         <!-- 1. Demo accounts: one click, no Google sign-in. Shown only when DEMO_MODE=true -->
         <div class="login-opt persona-cards-wrap" id="login-opt-demo">
           <h3>Try a demo account</h3>
-          <p>One click, no sign-up. Both accounts share the Demo workspace with fictional data.</p>
+          <p>One click, no sign-up. Both accounts share the Demo workspace.</p>
           <div class="persona-cards">
             <div class="persona-card" id="login-persona-comp" data-persona="compliance">
               <div class="p-avatar comp">GT</div>
@@ -2743,7 +3038,6 @@ body.guest-mode .topbar .wordmark{margin-right:auto}
   <div class="pop-list" id="alerts-list"></div>
 </div>
 <div class="rules-alert" id="rules-alert" role="alert" hidden></div>
-<div class="demo-flag" id="demo-flag" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -2785,7 +3079,6 @@ const CPI_2025 = [
 ];
 
 /* ===================== DEMO DATA =====================
-   All organisations, people, vessels, cases and alerts are fictional.
    Country scores come from Transparency International's CPI 2025 (embedded with the map). */
 
 const NAME_FIX = {
@@ -2852,7 +3145,7 @@ const R_GULF_STS = [[56.6,25.2],[57.6,24.8],[59.5,23.6],[62,21],[68,15],[75,8],[
 
 const VESSELS = [
   {id:"aurora",name:"Aurora Venture",type:"Crude oil tanker",imo:"9304124",mmsi:"613004217",flag:"Cameroon",built:2005,dwt:"104,800",risk:86,conf:82,owner:"Priya Nair",trigger:"Tide · AIS dark period",
-    route:R_GULF_STS,speed:1/150,start:.02,dark:[.17,.36],darkLabel:"AIS gap 31 h · 24–25 Sep",dest:"Johor anchorage (STS area)",
+    route:R_GULF_STS,speed:1/800,start:.02,dark:[.17,.36],darkLabel:"AIS gap 31 h · 24–25 Sep",dest:"Johor anchorage (STS area)",
     names:[["2005","Pacific Dawn"],["2021","Ocean Lyra"],["2024","Aurora Venture"]],flags:[["2005","Panama"],["2024","Gabon"],["2025","Cameroon"]],
     links:[["halcyon","Ship manager"],["kestrel","Cargo counterparty"]],
     signals:[{t:"06 Oct 2026, 09:42",c:"bad",x:"Tide linked the dark period to the ship-to-ship transfer below"},{t:"02 Oct 2026",c:"bad",x:"Ship-to-ship transfer, 38 nm east of Johor"},{t:"24–25 Sep 2026",c:"bad",x:"AIS dark for 31 h in the Arabian Sea; resumed west of India"},{t:"22 Sep 2026",c:"warn",x:"Loaded off Fujairah; draught increased 6.1 m"},{t:"Mar 2025",c:"warn",x:"Flag change: Gabon to Cameroon (2nd in 24 months)"}],
@@ -2944,7 +3237,18 @@ function emptyState(title,text,size=96){return `<div class="empty-state">${dilly
 function toast(msg){const t=$('#toast');t.innerHTML=ic('check','sm')+'<span>'+esc(msg)+'</span>';t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3200);}
 
 /* ===================== state ===================== */
-const S={thr:80,th:{low:60,high:40},fill:'cpi',layers:{org:true,ves:true,arc:true,wx:false,lbl:true},sel:null,hl:null,mode:'globe',wtab:'all',wq:'',rev:'open',view:'globe'};
+const S={thr:80,th:{low:60,high:40},fill:'cpi',layers:{org:true,ves:true,per:true,arc:true,wx:false,lbl:true},sel:null,hl:null,mode:'globe',wtab:'all',wq:'',rev:'open',view:'globe'};
+const POND_SPRITE_DIR='/assets/duedilly_pond_sprites/svg/';
+function pondSpriteTier(e){
+  const q=quad(e);
+  if(q==='escalate'||Number(e.risk||0)>=75)return 'danger';
+  if(q==='investigate'||Number(e.risk||0)>=50)return 'elevated';
+  return 'safe';
+}
+function pondSpriteHref(e){
+  const shape=e.kind==='vessel'?'duck':(e.kind==='person'?'typha':'stone');
+  return `${POND_SPRITE_DIR}${shape}_${pondSpriteTier(e)}.svg`;
+}
 const ENT=new Map();
 ORGS.forEach(o=>{o.kind='org';ENT.set(o.id,o);});
 VESSELS.forEach(v=>{v.kind='vessel';ENT.set(v.id,v);});
@@ -3152,11 +3456,12 @@ function rebindPins(){
       const g = enter.append('g').attr('class', o => 'pin' + (o.linked ? ' linked' : '') + (o.kind === 'person' ? ' person-pin' : '')).attr('data-id', o => o.id);
       g.append('line').attr('class', 'p-spider-leg').attr('display', 'none');
       const inner = g.append('g').attr('class', 'p-inner').attr('style', (o, i) => '--i:' + i);
-      inner.append('circle').attr('class', 'p-hit').attr('r', 12);
-      inner.append('circle').attr('class', 'p-pulse').attr('r', 7);
+      inner.append('circle').attr('class', 'p-hit').attr('r', 15);
+      inner.append('circle').attr('class', 'p-pulse').attr('r', 12);
       inner.append('circle').attr('class', 'p-ring').attr('r', 6.2);
       inner.append('circle').attr('class', 'p-core').attr('r', o => o.linked ? 1.9 : 2.5);
-      const b = inner.append('g').attr('class', 'p-badge').attr('transform', 'translate(8,-8)').attr('display', 'none');
+      inner.append('image').attr('class', 'p-sprite').attr('x', -13).attr('y', -17).attr('width', 26).attr('height', 26).attr('href', o => { const h = pondSpriteHref(o); o._spriteHref = h; return h; });
+      const b = inner.append('g').attr('class', 'p-badge').attr('transform', 'translate(10,-12)').attr('display', 'none');
       b.append('circle').attr('r', 7.5);
       b.append('text');
       g.append('text').attr('class', 'p-label').attr('x', 11).attr('y', 4).text(o => o.short || o.name);
@@ -3204,7 +3509,7 @@ vesSel=gVessels.selectAll('g.vessel').data(VESSELS,v=>v.id).join(enter=>{
   g.append('circle').attr('class','v-hit').attr('r',19);
   g.append('circle').attr('class','v-halo').attr('r',23);
   g.append('circle').attr('class','v-ping').attr('r',10);
-  g.append('image').attr('class','v-duck').attr('x',-18).attr('y',-18).attr('width',36).attr('height',36).attr('href',DUCK+'duckling_marker_clear.svg');
+  g.append('image').attr('class','v-duck').attr('x',-16).attr('y',-16).attr('width',32).attr('height',32).attr('href',v=>{const h=pondSpriteHref(v);v._spriteHref=h;return h;});
   g.append('text').attr('class','v-label').attr('x',22).attr('y',-14).text(v=>v.name.toUpperCase());
   return g;})
   .on('pointerenter',(e,v)=>{if(e.pointerType!=='touch')showTip(entityTip(v),e);})
@@ -3291,7 +3596,8 @@ function renderLabels(){
 function renderPins(){
   const vis=[];
   pinSel.each(function(o){
-    const ok=S.layers.org&&visible(o.ll);
+    const layerOn=o.kind==='person'?S.layers.per:S.layers.org;
+    const ok=layerOn&&visible(o.ll);
     o._cluster=null;o._spiderX=0;o._spiderY=0;
     if(!ok){this.setAttribute('display','none');o._p=null;return;}
     const p=proj(o.ll);o._p=p;
@@ -3315,7 +3621,7 @@ function renderPins(){
     }
     o._cluster=grp;
     if(deepZoom&&grp.length>1){
-      const rad=grp.length===2?26:Math.min(68,18+grp.length*4.5);
+      const rad=grp.length===2?34:Math.min(82,24+grp.length*6);
       grp.forEach((m,idx)=>{
         m._member=false;
         const ang=(idx/grp.length)*2*Math.PI-Math.PI/2;
@@ -3384,9 +3690,9 @@ function renderDynamic(now){
     this.setAttribute('transform',`translate(${p[0].toFixed(1)},${p[1].toFixed(1)})`);
     const isDark=!!(v.dark&&v.frac>v.dark[0]&&v.frac<v.dark[1]);
     if(isDark!==v._dark){v._dark=isDark;this.classList.toggle('dark',isDark);}
-    /* duckling marker: ring follows the case route, an active AIS gap wins; mirrored when heading west, never rotated */
-    const mk=isDark?'ais_dark':DUCK_MARK[quad(v)],west=Math.cos(v.ang*RAD)<0;
-    if(mk!==v._mk||west!==v._west){v._mk=mk;v._west=west;const d=this.querySelector('.v-duck');d.setAttribute('href',`${DUCK}duckling_marker_${mk}.svg`);d.setAttribute('transform',west?'scale(-1,1)':'');}
+    /* pond duck sprite: colour follows risk tier; mirrored when heading west, dirty-checked for zero lag */
+    const href=pondSpriteHref(v),west=Math.cos(v.ang*RAD)<0;
+    if(href!==v._spriteHref||west!==v._west){v._spriteHref=href;v._west=west;const d=this.querySelector('.v-duck');d.setAttribute('href',href);d.setAttribute('transform',west?'scale(-1,1)':'');}
   });
   wakeSel.each(function(v){
     const kids=this.childNodes;
@@ -3400,7 +3706,8 @@ function renderDynamic(now){
   arcSel.each(function(d,i){
     const pa=posOf(d.a),pb=posOf(d.b);
     const ea=ENT.get(d.a),eb=ENT.get(d.b);
-    const layerOk=(ea.kind==='org'?S.layers.org:S.layers.ves)&&(eb.kind==='org'?S.layers.org:S.layers.ves);
+    const layerOf=e=>e.kind==='org'?S.layers.org:(e.kind==='person'?S.layers.per:S.layers.ves);
+    const layerOk=layerOf(ea)&&layerOf(eb);
     const part=partSel.nodes()[i];
     if(!arcOn||!layerOk||!visible(pa)||!visible(pb)){this.setAttribute('d','');part.setAttribute('display','none');return;}
     const p0=proj(pa),p1=proj(pb);const dx=p1[0]-p0[0],dy=p1[1]-p0[1];const dist=Math.hypot(dx,dy);
@@ -3421,9 +3728,11 @@ function refreshStatus(){
   if(pinSel){
     pinSel.each(function(o){
       const q=quad(o);
-      this.setAttribute('class','pin st-'+q+(o.linked?' linked':'')+(o.pending?' pending':'')+(S.sel&&S.sel.id===o.id?' sel':'')+(S.hl&&S.hl.has(o.id)?' hl':''));
+      this.setAttribute('class','pin st-'+q+(o.linked?' linked':'')+(o.kind==='person'?' person-pin':'')+(o.pending?' pending':'')+(S.sel&&S.sel.id===o.id?' sel':'')+(S.hl&&S.hl.has(o.id)?' hl':''));
       const pulse=this.querySelector('.p-pulse');
       if(pulse) pulse.style.display=q==='escalate'&&!o.linked?'':'none';
+      const sp=this.querySelector('.p-sprite');
+      if(sp){const h=pondSpriteHref(o);if(h!==o._spriteHref){o._spriteHref=h;sp.setAttribute('href',h);}}
     });
   }
   if(vesSel){
@@ -3604,6 +3913,8 @@ function select(id,opts){
   if(S.view!=='globe')showView('globe');
   S.sel={kind:e.kind,id};S.selCountry=null;S.selNet=component(id);
   D.kind=e.kind;D.id=id;D.tab=opts.tab||(e.kind==='vessel'?'live':'overview');
+  window.activeEntityId=id;
+  if(window.DillyLive&&window.DillyLive.syncContext)window.DillyLive.syncContext(id);
   openDrawer();refreshStatus();renderWatch();
   if(opts.fly!==false)setTimeout(flyToSelection,REDUCED?0:60);
 }
@@ -3613,7 +3924,7 @@ function selectCountry(f){
   D.kind='country';D.id=f.i;D.tab='overview';
   openDrawer();refreshStatus();renderWatch();setTimeout(()=>flyToCountry(f),REDUCED?0:60);
 }
-function clearSelection(){S.sel=null;S.selCountry=null;S.selNet=null;closeDrawer();refreshStatus();renderWatch();}
+function clearSelection(){S.sel=null;S.selCountry=null;S.selNet=null;window.activeEntityId=null;if(window.DillyLive&&window.DillyLive.syncContext)window.DillyLive.syncContext('');closeDrawer();refreshStatus();renderWatch();}
 
 /* ===================== drawer ===================== */
 const D={kind:null,id:null,tab:'overview'};
@@ -3845,11 +4156,42 @@ function updateLive(){
 }
 
 /* ===================== watchlist ===================== */
+function cleanEntityName(name){
+  const s = String(name || '').trim();
+  if (/^mock\s+screening\b/i.test(s)) return 'Meridian Marine Holdings Pte. Ltd.';
+  return s;
+}
+function dedupeEntities(list){
+  const byKey = new Map();
+  for (const e of list) {
+    const k = (e.kind || 'org') + '|' + cleanEntityName(e.name).toLowerCase().replace(/\s+/g, ' ');
+    const cur = byKey.get(k);
+    if (!cur) { byKey.set(k, e); continue; }
+    // Prefer currently selected, then non-kyc canonical, then higher risk
+    const eSel = S.sel && S.sel.id === e.id;
+    const cSel = S.sel && S.sel.id === cur.id;
+    if (eSel && !cSel) { byKey.set(k, e); continue; }
+    if (!cSel && ((cur.id.startsWith('kyc-') && !e.id.startsWith('kyc-')) || ((e.risk || 0) > (cur.risk || 0)))) {
+      byKey.set(k, e);
+    }
+  }
+  return [...byKey.values()];
+}
 function entSub(e){return e.kind==='org'?`${e.city}, ${cname(e.a3)} · ${e.role}`:e.kind==='vessel'?`${e.type} · ${e.flag} flag`:e.role;}
 function renderWatch(){
-  const all=[...ORGS,...VESSELS,...PEOPLE];
-  const counts={all:all.length,org:ORGS.length,vessel:VESSELS.length,person:PEOPLE.length};
+  const rawAll=[...ORGS,...VESSELS,...PEOPLE];
+  const all=dedupeEntities(rawAll);
+  const counts={
+    all:all.length,
+    org:all.filter(e=>e.kind==='org').length,
+    vessel:all.filter(e=>e.kind==='vessel').length,
+    person:all.filter(e=>e.kind==='person').length
+  };
   $$('#wtabs button').forEach(b=>{b.classList.toggle('on',b.dataset.k===S.wtab);b.querySelector('span').textContent=counts[b.dataset.k];});
+  if($('#idx-tot-n'))$('#idx-tot-n').textContent=counts.all;
+  if($('#idx-org-n'))$('#idx-org-n').textContent=counts.org;
+  if($('#idx-ves-n'))$('#idx-ves-n').textContent=counts.vessel;
+  if($('#idx-per-n'))$('#idx-per-n').textContent=counts.person;
   const q=S.wq.trim().toLowerCase();
   let items=all.filter(e=>{
     if(S.wtab!=='all'&&e.kind!==S.wtab)return false;
@@ -3866,7 +4208,7 @@ function renderWatch(){
   h+=items.map(e=>{const qq=quad(e);return `<button class="w-item${S.sel&&S.sel.id===e.id?' on':''}" data-id="${e.id}" type="button"><span class="w-ico">${ic(kindIcon[e.kind],'sm')}</span><span style="min-width:0"><div class="w-name">${esc(e.name)}</div><div class="w-sub">${esc(entSub(e))}${e.pending?' · Pending approval':''}</div></span><span class="pill q-${qq}">${Q[qq].short}</span></button>`;}).join('');
   if(!all.length)h+=emptyState('Your watchlist is empty','The organisations, people and vessels you screen will be listed here and pinned on the globe. Press <b>Intake</b> at the top to add the first one.');
   else if(!items.length)h+=`<div class="dilly-state" style="padding:18px 12px">${dilly('neutral',96)}<p class="faint" style="margin:0;font-size:12.5px">Nothing matches that filter.</p></div>`;
-  const wf=$('#w-foot-subset');if(wf)wf.textContent=window.DUEDILLY_NO_PLACEHOLDERS?`${all.length} on the watchlist`:'Demo subset of 1,284';
+  const wf=$('#w-foot-subset');if(wf)wf.textContent=`Showing ${all.length} ${all.length===1?'entity':'entities'}`;
   $('#wlist').innerHTML=h;
 }
 $('#wlist').addEventListener('click',e=>{const b=e.target.closest('.w-item');if(!b)return;if(isPhone())view.classList.add('watch-closed');select(b.dataset.id);});
@@ -3878,7 +4220,7 @@ $('#watch-open').addEventListener('click',()=>{view.classList.remove('watch-clos
 
 /* ===================== layers, legend ===================== */
 $('#layers-btn').addEventListener('click',()=>{const l=$('#layers');l.hidden=!l.hidden;$('#layers-btn').classList.toggle('on',!l.hidden);$('#layers-btn').setAttribute('aria-expanded',String(!l.hidden));});
-[['ly-org','org'],['ly-ves','ves'],['ly-arc','arc'],['ly-wx','wx'],['ly-lbl','lbl']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{
+[['ly-org','org'],['ly-ves','ves'],['ly-per','per'],['ly-arc','arc'],['ly-wx','wx'],['ly-lbl','lbl']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{
   S.layers[k]=e.target.checked;
   if(k==='ves' && $('#vessel-toggle-btn')) $('#vessel-toggle-btn').checked = e.target.checked;
   dirty=true;
@@ -4177,9 +4519,13 @@ async function refreshKpis(){
     const k=(await (await apiFetch('/api/stats')).json()).kpis;
     const set=(id,v)=>{const el=$(id);if(el)el.innerHTML=v;};
     const n=v=>Number(v||0).toLocaleString('en-SG');
-    set('#k-screened',n(k.screened.total));
+    const all=dedupeEntities([...ORGS,...VESSELS,...PEOPLE]);
+    const orgCount=all.filter(e=>e.kind==='org').length;
+    const peopleCount=all.filter(e=>e.kind==='person').length;
+    const vesselCount=all.filter(e=>e.kind==='vessel').length;
+    set('#k-screened',n(all.length));
     const w=(c,one,many)=>`${n(c)} ${c===1?one:many}`;
-    set('#k-screened-sub',`${w(k.screened.orgs,'org','orgs')} · ${w(k.screened.people,'person','people')} · ${w(k.screened.vessels,'vessel','vessels')}`);
+    set('#k-screened-sub',`${w(orgCount,'org','orgs')} · ${w(peopleCount,'person','people')} · ${w(vesselCount,'vessel','vessels')}`);
     set('#k-mon',n(k.monitored.total));
     set('#k-mon-sub',k.monitored.costPerYear>0?`SGD ${n(k.monitored.costPerYear)} a year to re-screen`:'approved and re-screened');
     set('#k-open',n(k.openReviews.total));
@@ -4246,6 +4592,7 @@ async function runAsk(item,prefetched){
       box.innerHTML=`<div class="answer-q">${ic('spark','spark')}<p>${esc(item.q)}</p><button class="dr-close" data-x type="button" aria-label="Close">${ic('close')}</button></div><div class="answer-body"><p class="faint">Dilly is looking that up…</p></div>`;
       const payload = { question: item.q };
       if (window._dillySessionId) payload.session_id = window._dillySessionId;
+      if (window.activeEntityId) payload.active_entity_id = window.activeEntityId;
       const ar=await apiFetch('/api/pond-guard/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
       const a=ar.ok?await ar.json():null;
       if(run!==askRun){if(window.AstronautDilly)window.AstronautDilly.setFloat();return;}
@@ -4838,7 +5185,7 @@ $('#src-modal').addEventListener('click',e=>{
       kv:[
         ['Added','Just now'],
         ['Status','Live on screening pipeline'],
-        st.file?['File',st.file.name]:['First re-screen','Queued for 1,284 counterparties']
+        st.file?['File',st.file.name]:['First re-screen',`Queued for ${ENT.size} counterparties`]
       ]
     };
     SOURCES.unshift(localItem);
@@ -4870,8 +5217,18 @@ async function fetchUploadedPolicies() {
   const list = $('#uploaded-docs-list');
   const count = $('#uploaded-docs-count');
   if (!list || !count) return;
+  if (!session || !isCompliance()) {
+    count.textContent = '0 files';
+    list.innerHTML = `<p class="faint" style="font-size:12px;margin:0">No files uploaded yet.</p>`;
+    return;
+  }
   try {
     const res = await apiFetch('/api/uploads');
+    if (res.status === 401 || res.status === 403 || !res.ok) {
+      count.textContent = '0 files';
+      list.innerHTML = `<p class="faint" style="font-size:12px;margin:0">No files uploaded yet.</p>`;
+      return;
+    }
     const data = await res.json();
     const uploads = (data && data.uploads) || [];
     count.textContent = uploads.length ? `${uploads.length} file${uploads.length===1?'':'s'}` : '0 files';
@@ -4895,7 +5252,7 @@ async function fetchUploadedPolicies() {
       </div>`;
     }).join('');
   } catch (err) {
-    console.error('Failed to load uploads:', err);
+    count.textContent = '0 files';
   }
 }
 const CUSTOM_RULES = [];
@@ -6336,7 +6693,14 @@ async function syncFromBackend(){
       if (S.sel && S.sel.id === id) { S.sel = null; closeDrawer(); }
       added = true;
     }
+    const seenNameKeys = new Map();
+    for (const cur of ENT.values()) {
+      const nk = (cur.kind || 'org') + '|' + cleanEntityName(cur.name).toLowerCase().replace(/\s+/g, ' ');
+      seenNameKeys.set(nk, cur);
+    }
     for (const e of data.entities) {
+      if (e.name) e.name = cleanEntityName(e.name);
+      if (e.short) e.short = cleanEntityName(e.short);
       const known = ENT.get(e.id);
       if (known && known.kind === 'vessel' && e.id.startsWith('kyc-') && voyageKey(e) !== known._voyageKey) {
         applyVoyage(known, e);
@@ -6350,6 +6714,17 @@ async function syncFromBackend(){
         }
       }
       if (!known) {
+        const nk = (e.kind || 'org') + '|' + cleanEntityName(e.name).toLowerCase().replace(/\s+/g, ' ');
+        const dup = seenNameKeys.get(nk);
+        if (dup) {
+          // Avoid adding duplicate watchlist/map entries for the same counterparty name
+          if ((e.risk || 0) > (dup.risk || 0)) {
+            dup.risk = e.risk;
+            dup.conf = e.conf || dup.conf;
+            added = true;
+          }
+          continue;
+        }
         const item = {
           id: e.id,
           kind: e.kind || 'org',
@@ -6404,10 +6779,12 @@ async function syncFromBackend(){
           ORGS.unshift(item);
         }
         ENT.set(item.id, item);
+        seenNameKeys.set((item.kind || 'org') + '|' + cleanEntityName(item.name).toLowerCase().replace(/\s+/g, ' '), item);
         CASES.unshift(Object.assign(item, { caseId: 'RV-26-' + String(4300 + Math.floor(Math.random()*500)) }));
         added = true;
       }
     }
+    if (typeof window.rebuildEntityMap === 'function') window.rebuildEntityMap();
     if (added) {
       rebindVessels();
       rebindPins();
@@ -7504,13 +7881,6 @@ async function bootSession() {
         if (user.role !== was) { location.replace(isCompliance() ? '/portal/compliance' : '/portal/employee'); return; }
       }
     }
-    const flag = $('#demo-flag');
-    // "Fictional" is only true of the Demo workspace; "resets" is true of every workspace on Cloud Run
-    const fictional = publicConfig.demoMode && (!session || isDemoSession());
-    if (flag && (fictional || publicConfig.dataResets)) {
-      flag.textContent = [fictional ? 'Demo: all organisations, people and vessels are fictional.' : '', publicConfig.dataResets ? 'Demo version: data and accounts reset when the app restarts.' : ''].filter(Boolean).join(' ');
-      flag.hidden = false;
-    }
     showLoginNotices();
   } catch (e) {}
   initGoogleSignIn();
@@ -7908,13 +8278,29 @@ function initKycLandmarks() {
 }
 
 /* =====================================================================
-   COMPLIANCE OFFICER WORKSPACE · GLOBAL TRIAGE QUEUE & REVIEW DRAWER
+   COMPLIANCE OFFICER WORKSPACE · GLOBAL TRIAGE QUEUE, PRIORITY FEED & DOSSIER
 ===================================================================== */
+const COMP_VIEW_KEY = 'duedilly_comp_view';
 let compRequestsCache = [];
 let compFilterState = { chip: 'all', search: '' };
+let compViewMode = (() => {
+  try {
+    const saved = localStorage.getItem(COMP_VIEW_KEY);
+    return saved === 'table' || saved === 'feed' ? saved : 'feed';
+  } catch { return 'feed'; }
+})();
 let triageTargetId = null;
+let dossierTargetId = null;
+let compFeedObserver = null;
+let compFeedVisibleIdx = 0;
+let compFeedIds = [];
+let pendingUndo = null; // { id, rec, action, notes, timer, cardIndex, scrollTop }
+let overridePending = null; // { rec, onConfirm, onCancel }
 
 function isDecided(r) { return ['Approved', 'Rejected'].includes(r.request_status); }
+function isHighRiskCase(r) {
+  return /sanction|high/i.test(r.screening_result || '') || /high/i.test(r.ai_result || '');
+}
 function needsTriage(r) {
   if (isDecided(r)) return false;
   return r.request_status === 'DDQ Under Review' || Boolean(r.ddq_required) || r.screening_result !== 'Clear' || /high|medium|anomal/i.test(r.ai_result || '');
@@ -7922,9 +8308,22 @@ function needsTriage(r) {
 function triagePriority(r) {
   if (isDecided(r)) return 4;
   if (r.request_status === 'DDQ Under Review') return 0;
-  if (/sanction|high/i.test(r.screening_result || '') || /high/i.test(r.ai_result || '')) return 1;
+  if (isHighRiskCase(r)) return 1;
   if (needsTriage(r)) return 2;
   return 3;
+}
+function feedPriorityRank(r) {
+  if (isDecided(r)) return 4;
+  if (/sanction/i.test(r.screening_result || '')) return 0;
+  if (isHighRiskCase(r) || /pep|watchlist/i.test(r.screening_result || '')) return 1;
+  if (/medium|anomal/i.test(r.ai_result || '') || r.request_status === 'DDQ Under Review' || Boolean(r.ddq_required)) return 2;
+  return 3;
+}
+function feedRiskScoreNum(r) {
+  const s = r.agent && r.agent.intake && Number.isFinite(Number(r.agent.intake.score)) ? Number(r.agent.intake.score) : null;
+  if (s !== null) return s;
+  const rs = RISK && RISK.scores ? RISK.scores.get(`kyc-${String(r.id || '').toLowerCase()}`) : null;
+  return rs && Number.isFinite(Number(rs.risk)) ? Number(rs.risk) : 0;
 }
 function submitterName(r) {
   // The signed-in user and the known personas are shown by name, everyone else from their email
@@ -7959,9 +8358,66 @@ function ddqDucksPanelHtml(r) {
   return `<div class="ddq-ducks-panel">${ddqDucksHtml(r, 20)}${count}${failed}${note}</div>`;
 }
 
+function setCompViewMode(mode, { persist = true, rerender = true } = {}) {
+  const next = mode === 'table' ? 'table' : 'feed';
+  if (pendingUndo && next !== compViewMode) flushPendingTriage();
+  compViewMode = next;
+  if (persist) { try { localStorage.setItem(COMP_VIEW_KEY, next); } catch {} }
+  const view = $('#view-compliance');
+  if (view) view.classList.toggle('pf-mode', next === 'feed');
+  $$('#comp-view-seg button').forEach(b => {
+    const on = b.dataset.compView === next;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const feedWrap = $('#comp-feed-wrap');
+  const tableSec = $('#comp-table-section');
+  if (feedWrap) feedWrap.hidden = next !== 'feed';
+  if (tableSec) tableSec.hidden = next !== 'table';
+  if (rerender && compRequestsCache.length) renderComplianceViews();
+}
+
+function getEffectiveCompRequests() {
+  return compRequestsCache.map(r => {
+    if (pendingUndo && pendingUndo.id === r.id) {
+      return Object.assign({}, r, { request_status: pendingUndo.action === 'Approve' ? 'Approved' : 'Rejected', _pending: true });
+    }
+    return r;
+  });
+}
+
+function getFilteredCompRows(forFeed) {
+  let rows = getEffectiveCompRequests();
+  const chip = compFilterState.chip;
+  if (chip === 'triage') rows = rows.filter(needsTriage);
+  else if (chip === 'under-review') rows = rows.filter(r => r.request_status === 'DDQ Under Review');
+  else if (chip === 'approved') rows = rows.filter(r => r.request_status === 'Approved');
+  else if (chip === 'rejected') rows = rows.filter(r => r.request_status === 'Rejected');
+  const q = compFilterState.search.toLowerCase();
+  if (q) rows = rows.filter(r => [r.id, r.counterparty_name, r.created_by_email, r.country, r.ddq_clause].some(v => String(v || '').toLowerCase().includes(q)));
+  if (forFeed) {
+    rows = rows.filter(r => !r._pending).slice().sort((a, b) =>
+      feedPriorityRank(a) - feedPriorityRank(b)
+      || feedRiskScoreNum(b) - feedRiskScoreNum(a)
+      || String(b.submission_date || '').localeCompare(String(a.submission_date || '')));
+  }
+  return rows;
+}
+
+function updateCompMetricsFromCache() {
+  const all = getEffectiveCompRequests();
+  $('#comp-metric-total').textContent = all.length;
+  $('#comp-metric-escalations').textContent = all.filter(r => r.screening_result !== 'Clear').length;
+  $('#comp-metric-ddq').textContent = all.filter(r => !isDecided(r) && ['Triggered', 'Sent to Counterparty', 'Under Review'].includes(r.ddq_status)).length;
+  $('#comp-metric-approved').textContent = all.filter(r => r.request_status === 'Approved').length;
+  $('#rail-comp-count').textContent = all.filter(needsTriage).length;
+}
+
 /* Pop-up guide: the KYC + DDQ journey for a compliance officer */
 function startComplianceTour(force) {
   if (!window.DuckTour || !$('#view-compliance').classList.contains('on')) return;
+  if (!force && DuckTour.seen && DuckTour.seen('compliance-workspace')) return;
+  if (compViewMode !== 'table') setCompViewMode('table', { persist: false, rerender: true });
   DuckTour.start({
     id: 'compliance-workspace', force,
     steps: [
@@ -7976,44 +8432,203 @@ function startComplianceTour(force) {
   });
 }
 
-async function renderComplianceWorkspace() {
-  refreshKpis();
+function updateFeedProgressUI(idx) {
+  const total = compFeedIds.length;
+  const clamped = total ? Math.max(0, Math.min(idx, total - 1)) : 0;
+  compFeedVisibleIdx = clamped;
+  const lbl = $('#comp-feed-progress');
+  const nextBtn = $('#comp-feed-next');
+  if (lbl) lbl.textContent = total ? `Viewing Priority #${clamped + 1} of ${total}` : 'Queue clear · 0 items';
+  if (nextBtn) {
+    nextBtn.disabled = total <= 1;
+    nextBtn.textContent = clamped >= total - 1 ? 'Top Priority ↑' : 'Next Priority ↓';
+  }
+}
+
+function observeFeedCards() {
+  if (compFeedObserver) { compFeedObserver.disconnect(); compFeedObserver = null; }
+  const root = $('#view-compliance .page');
+  const cards = $$('#comp-feed-list .pf-card');
+  if (!root || !cards.length || typeof IntersectionObserver === 'undefined') {
+    updateFeedProgressUI(0);
+    return;
+  }
+  const ratios = new Map();
+  compFeedObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => ratios.set(en.target, en.intersectionRatio));
+    let bestEl = null, bestRatio = -1;
+    cards.forEach(c => {
+      const r = ratios.get(c) || 0;
+      if (r > bestRatio) { bestRatio = r; bestEl = c; }
+    });
+    if (bestEl && bestRatio > 0) updateFeedProgressUI(Number(bestEl.dataset.pfIndex || 0));
+  }, { root, threshold: [0.15, 0.4, 0.7, 0.95] });
+  cards.forEach(c => compFeedObserver.observe(c));
+  updateFeedProgressUI(Math.min(compFeedVisibleIdx, cards.length - 1));
+}
+
+function bindCardSwipe(card, rec) {
+  if (isDecided(rec)) return;
+  const ovApprove = card.querySelector('.pf-swipe-overlay.approve');
+  const ovReject = card.querySelector('.pf-swipe-overlay.reject');
+  let active = false, locked = null, startX = 0, startY = 0, dx = 0, pid = null;
+
+  card.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button, a, input, textarea, details, summary')) return;
+    active = true; locked = null; dx = 0;
+    startX = e.clientX; startY = e.clientY; pid = e.pointerId;
+  });
+  card.addEventListener('pointermove', e => {
+    if (!active || e.pointerId !== pid) return;
+    const curDx = e.clientX - startX;
+    const curDy = e.clientY - startY;
+    if (!locked) {
+      if (Math.abs(curDx) < 10 && Math.abs(curDy) < 10) return;
+      if (Math.abs(curDy) > Math.abs(curDx)) { active = false; return; }
+      locked = 'x';
+      try { card.setPointerCapture(pid); } catch {}
+      card.classList.add('dragging');
+    }
+    dx = curDx;
+    const rot = Math.max(-10, Math.min(10, dx * 0.025));
+    card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+    const prog = Math.min(1, Math.max(0, (Math.abs(dx) - 20) / 90));
+    if (ovApprove) ovApprove.style.opacity = dx > 20 ? String(prog) : '0';
+    if (ovReject) ovReject.style.opacity = dx < -20 ? String(prog) : '0';
+  });
+  const finish = e => {
+    if (!active || (pid !== null && e.pointerId !== pid)) return;
+    active = false;
+    card.classList.remove('dragging');
+    try { if (pid !== null && card.hasPointerCapture(pid)) card.releasePointerCapture(pid); } catch {}
+    if (locked === 'x' && Math.abs(dx) >= 110) {
+      const action = dx > 0 ? 'Approve' : 'Reject';
+      const resetCard = () => {
+        card.style.transform = '';
+        if (ovApprove) ovApprove.style.opacity = '0';
+        if (ovReject) ovReject.style.opacity = '0';
+      };
+      triggerFeedDecision(rec, action, card, resetCard);
+    } else {
+      card.style.transform = '';
+      if (ovApprove) ovApprove.style.opacity = '0';
+      if (ovReject) ovReject.style.opacity = '0';
+    }
+    locked = null; dx = 0; pid = null;
+  };
+  card.addEventListener('pointerup', finish);
+  card.addEventListener('pointercancel', finish);
+}
+
+function renderPriorityFeed(rows, totalAll) {
+  const list = $('#comp-feed-list');
+  if (!list) return;
+  compFeedIds = rows.map(r => r.id);
+  if (totalAll === 0) {
+    list.innerHTML = `<div class="card" style="max-width:680px;margin:0 auto">${emptyState('No KYC requests yet', 'Requests your employees submit will queue here for triage, with the screening result and any DDQ.')}</div>`;
+    updateFeedProgressUI(0);
+    return;
+  }
+  if (!rows.length) {
+    list.innerHTML = `<div class="card" style="max-width:680px;margin:0 auto;padding:36px;text-align:center;color:var(--fg-3)"><div class="dilly-state">${dilly('done', 96)}<b>Queue clear</b><p style="margin:6px 0 0">No requests match this filter.</p></div></div>`;
+    updateFeedProgressUI(0);
+    return;
+  }
+
+  const tierLabel = tier => ['Critical · Sanctions', 'High Priority', 'Medium Priority', 'Standard', 'Decided'][tier] || 'Standard';
+  const tierCls = tier => tier <= 1 ? 't-high' : tier === 2 ? 't-mid' : tier === 3 ? 't-low' : 't-done';
+
+  list.innerHTML = rows.map((r, idx) => {
+    const tier = feedPriorityRank(r);
+    const decided = isDecided(r);
+    const cites = policyCitations(r);
+    const citeHtml = cites.length
+      ? cites.map(c => `<span class="pf-rule-pill" title="${esc(citationLabel(c))}">${esc(citationLabel(c))}</span>`).join('')
+      : `<span class="pf-rule-pill none">No policy rule triggered</span>`;
+    const verdictCls = tier <= 1 ? 'v-high' : tier === 2 ? 'v-mid' : '';
+    const footer = decided
+      ? `<div class="pf-decided-bar"><span class="badge-status ${kycSlug(r.request_status)}">${esc(r.request_status)}</span><button class="pf-act-btn inspect" data-pf-act="inspect" type="button" style="padding:0 16px">Inspect Dossier <kbd>Space</kbd></button></div>`
+      : `<div class="pf-actions">
+           <button class="pf-act-btn reject" data-pf-act="Reject" type="button"><svg class="ic sm"><use href="#i-close"/></svg>Reject <kbd>←</kbd></button>
+           <button class="pf-act-btn inspect" data-pf-act="inspect" type="button">Inspect <kbd>Space</kbd></button>
+           <button class="pf-act-btn approve" data-pf-act="Approve" type="button"><svg class="ic sm"><use href="#i-check"/></svg>Approve <kbd>→</kbd></button>
+         </div>`;
+    return `
+      <article class="pf-card tier-${tier}${decided ? ' decided' : ''}" data-kyc-id="${esc(r.id)}" data-pf-index="${idx}">
+        <div class="pf-swipe-overlay approve" aria-hidden="true"><span class="pf-swipe-stamp">APPROVE</span></div>
+        <div class="pf-swipe-overlay reject" aria-hidden="true"><span class="pf-swipe-stamp">REJECT</span></div>
+        <div class="pf-head">
+          <div class="pf-head-left">
+            <div class="pf-rank-row">
+              <span class="pf-rank-pill ${tierCls(tier)}">Priority #${idx + 1} · ${tierLabel(tier)}</span>
+              <span class="badge-status ${kycSlug(r.request_status)}">${esc(r.request_status)}</span>
+            </div>
+            <h3 class="pf-name">${esc(r.counterparty_name)}</h3>
+            <div class="pf-sub">
+              <span class="mono">${esc(r.id)}</span>
+              <span>·</span>
+              <span>${esc(r.entity_type)}</span>
+              <span>·</span>
+              <span class="mono">${esc(r.country)}</span>
+              <span>·</span>
+              <span class="mono">${esc(r.submission_date)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="pf-verdict ${verdictCls}">
+          <div class="pf-verdict-badges">
+            <span class="badge-screen ${kycSlug(r.screening_result)}">${esc(r.screening_result)}</span>
+            ${aiBadgeHtml(r)}
+            ${agentChipHtml(r)}
+          </div>
+        </div>
+        <div class="pf-meta-grid">
+          <div class="pf-meta-box">
+            <small>Contract Value</small>
+            <b class="mono">${fmtSgd(r.contract_value)}</b>
+            <span>${esc(r.relationship_type || 'Counterparty')}</span>
+          </div>
+          <div class="pf-meta-box">
+            <small>Submitted By</small>
+            <b>${esc(submitterName(r))}</b>
+            <span>${esc(r.created_by_department || r.created_by_email || '')}</span>
+          </div>
+          <div class="pf-meta-box">
+            <small>DDQ Status</small>
+            <b><span class="badge-ddq-status ${kycSlug(r.ddq_status)}">${esc(r.ddq_status)}</span></b>
+            <span>${ddqDucksHtml(r) || (r.ddq_required ? 'Required' : 'Not required')}</span>
+          </div>
+        </div>
+        <div class="pf-rules">
+          <small class="faint" style="font-size:10.5px;text-transform:uppercase;letter-spacing:.04em">Triggered Policy Rules</small>
+          <div class="pf-rules-list">${citeHtml}</div>
+        </div>
+        ${footer}
+      </article>`;
+  }).join('');
+
+  $$('#comp-feed-list .pf-card').forEach(card => {
+    const rec = compRequestsCache.find(x => x.id === card.dataset.kycId);
+    if (rec) bindCardSwipe(card, rec);
+  });
+  observeFeedCards();
+}
+
+function renderComplianceViews() {
   const tbody = $('#comp-table-body');
-  if (!tbody || !isCompliance()) return;
-  try {
-    const res = await apiFetch('/api/kyc?scope=all');
-    if (!res.ok) throw new Error('Failed to fetch triage queue');
-    const data = await res.json();
-    compRequestsCache = (data.requests || []).slice().sort((a, b) =>
-      triagePriority(a) - triagePriority(b) || String(b.submission_date).localeCompare(String(a.submission_date)));
+  if (!tbody) return;
+  updateCompMetricsFromCache();
+  const all = getEffectiveCompRequests();
+  const tableRows = getFilteredCompRows(false);
+  const feedRows = getFilteredCompRows(true);
 
-    const all = compRequestsCache;
-    $('#comp-metric-total').textContent = all.length;
-    $('#comp-metric-escalations').textContent = all.filter(r => r.screening_result !== 'Clear').length;
-    $('#comp-metric-ddq').textContent = all.filter(r => !isDecided(r) && ['Triggered', 'Sent to Counterparty', 'Under Review'].includes(r.ddq_status)).length;
-    $('#comp-metric-approved').textContent = all.filter(r => r.request_status === 'Approved').length;
-    $('#rail-comp-count').textContent = all.filter(needsTriage).length;
-
-    let rows = all;
-    const chip = compFilterState.chip;
-    if (chip === 'triage') rows = rows.filter(needsTriage);
-    else if (chip === 'under-review') rows = rows.filter(r => r.request_status === 'DDQ Under Review');
-    else if (chip === 'approved') rows = rows.filter(r => r.request_status === 'Approved');
-    else if (chip === 'rejected') rows = rows.filter(r => r.request_status === 'Rejected');
-    const q = compFilterState.search.toLowerCase();
-    if (q) rows = rows.filter(r => [r.id, r.counterparty_name, r.created_by_email, r.country, r.ddq_clause].some(v => String(v || '').toLowerCase().includes(q)));
-
-    $('#comp-count-summary').textContent = `Showing ${rows.length} of ${all.length} requests · sorted by triage priority`;
-    if (all.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="12">${emptyState('No KYC requests yet', 'Requests your employees submit will queue here for triage, with the screening result and any DDQ. Invite employees in <b>Settings</b>; they submit requests from their own page.')}</td></tr>`;
-      return;
-    }
-    if (rows.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:36px;color:var(--fg-3)"><div class="dilly-state">${dilly('neutral',96)}No requests match this filter.</div></td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = rows.map(r => {
+  $('#comp-count-summary').textContent = `Showing ${tableRows.length} of ${all.length} requests · sorted by triage priority`;
+  if (all.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12">${emptyState('No KYC requests yet', 'Requests your employees submit will queue here for triage, with the screening result and any DDQ. Invite employees in <b>Settings</b>; they submit requests from their own page.')}</td></tr>`;
+  } else if (tableRows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:36px;color:var(--fg-3)"><div class="dilly-state">${dilly('neutral',96)}No requests match this filter.</div></td></tr>`;
+  } else {
+    tbody.innerHTML = tableRows.map(r => {
       const cites = policyCitations(r);
       const citeHtml = cites.length
         ? cites.map(c => `<span class="policy-cite" title="${esc(citationLabel(c))}">${esc(citationLabel(c))}</span>`).join('')
@@ -8039,6 +8654,220 @@ async function renderComplianceWorkspace() {
           <td><div style="display:flex;gap:5px">${actions}</div></td>
         </tr>`;
     }).join('');
+  }
+  renderPriorityFeed(feedRows, all.length);
+  setCompViewMode(compViewMode, { persist: false, rerender: false });
+}
+
+/* ---------- High-Risk Override Guardrail Modal ---------- */
+function openOverrideModal(rec, onConfirm, onCancel) {
+  overridePending = { rec, onConfirm, onCancel };
+  $('#comp-override-title').textContent = `Override & Approve · ${rec.counterparty_name}`;
+  $('#comp-override-sub').textContent = `${rec.id} is flagged (${rec.screening_result} · ${rec.ai_result || 'High Risk'}). An audit reason is required before approval.`;
+  $('#comp-override-reason').value = '';
+  $('#comp-override-err').style.display = 'none';
+  $('#comp-override-modal').hidden = false;
+  setTimeout(() => $('#comp-override-reason').focus(), 40);
+}
+function closeOverrideModal(cancelled) {
+  const ctx = overridePending;
+  overridePending = null;
+  $('#comp-override-modal').hidden = true;
+  if (cancelled && ctx && typeof ctx.onCancel === 'function') ctx.onCancel();
+}
+
+/* ---------- 5-Second Undo Snackbar (Optimistic UI + Deferred Commit) ---------- */
+function hideUndoBar() {
+  const bar = $('#comp-undo-bar');
+  if (bar) bar.hidden = true;
+}
+async function flushPendingTriage(useKeepalive = false) {
+  const item = pendingUndo;
+  if (!item) return;
+  clearTimeout(item.timer);
+  pendingUndo = null;
+  hideUndoBar();
+  if (useKeepalive) {
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (session && session.token) headers['Authorization'] = `Bearer ${session.token}`;
+      fetch(`/api/kyc/${encodeURIComponent(item.id)}/triage`, {
+        method: 'POST', headers, keepalive: true,
+        body: JSON.stringify({ action: item.action, notes: item.notes || '' })
+      }).catch(() => {});
+    } catch {}
+    return;
+  }
+  await submitTriage(item.id, item.action, item.notes || '');
+}
+function undoPendingTriage() {
+  const item = pendingUndo;
+  if (!item) return;
+  clearTimeout(item.timer);
+  pendingUndo = null;
+  hideUndoBar();
+  renderComplianceViews();
+  const page = $('#view-compliance .page');
+  if (page && Number.isFinite(item.scrollTop)) page.scrollTop = item.scrollTop;
+  toast(`Undid ${item.action.toLowerCase()} for ${item.rec.counterparty_name}`);
+}
+function queueFeedTriage(rec, action, notes, cardEl) {
+  if (pendingUndo) flushPendingTriage();
+  const page = $('#view-compliance .page');
+  const scrollTop = page ? page.scrollTop : 0;
+  const finishQueue = () => {
+    if (dossierTargetId === rec.id) closeCompDossier();
+    const timer = setTimeout(() => { flushPendingTriage(); }, 5000);
+    pendingUndo = { id: rec.id, rec, action, notes: notes || `Priority Feed ${action}`, timer, scrollTop };
+    renderComplianceViews();
+    const bar = $('#comp-undo-bar');
+    const fill = $('#comp-undo-fill');
+    const msg = $('#comp-undo-msg');
+    if (msg) msg.innerHTML = `<b>${esc(rec.counterparty_name)}</b> marked ${action === 'Approve' ? 'Approved' : 'Rejected'}`;
+    if (bar && fill) {
+      bar.hidden = false;
+      fill.style.transition = 'none';
+      fill.style.transform = 'scaleX(1)';
+      void fill.offsetWidth;
+      fill.style.transition = 'transform 5s linear';
+      fill.style.transform = 'scaleX(0)';
+    }
+  };
+  if (cardEl) {
+    cardEl.classList.add(action === 'Approve' ? 'fly-right' : 'fly-left');
+    setTimeout(finishQueue, 210);
+  } else {
+    finishQueue();
+  }
+}
+function triggerFeedDecision(rec, action, cardEl, onCancel) {
+  if (isDecided(rec)) return;
+  if (action === 'Approve' && isHighRiskCase(rec)) {
+    if (typeof onCancel === 'function') onCancel();
+    openOverrideModal(rec, reason => {
+      const liveCard = cardEl && cardEl.isConnected ? cardEl : $(`#comp-feed-list .pf-card[data-kyc-id="${CSS.escape(rec.id)}"]`);
+      queueFeedTriage(rec, 'Approve', `High-risk override: ${reason}`, liveCard);
+    });
+    return;
+  }
+  queueFeedTriage(rec, action, `Priority Feed ${action}`, cardEl);
+}
+
+/* ---------- Slide-Over Compliance Dossier Drawer (6-Agent Pond-Guard + Intake Rescreen) ---------- */
+let dossierFetchSeq = 0;
+function renderDossierPgHtml(run, kycId) {
+  const agents = (run && Array.isArray(run.agents)) ? run.agents : [];
+  if (!agents.length) {
+    return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <span class="faint" style="font-size:12px">No Pond-Guard 6-agent run recorded yet for this request.</span>
+      <button class="btn sm primary" type="button" data-cd-pond-screen="${esc(kycId)}">Run Pond-Guard</button>
+    </div>`;
+  }
+  const pts = new Map(((run.breakdown && run.breakdown.lines) || []).map(l => [l.findingId, l]));
+  return `<div class="cd-pg-grid">${agents.map(a => {
+    const shown = Object.assign({ state: 'done' }, a);
+    return `<section class="cd-pg-card">${pgColInner(shown, pts)}</section>`;
+  }).join('')}</div>
+  <div style="display:flex;justify-content:flex-end;margin-top:6px">
+    <button class="btn sm" type="button" data-cd-pond-screen="${esc(kycId)}">Open 6-Agent Pond Screen</button>
+  </div>`;
+}
+async function loadDossierPondGuard(rec) {
+  const slot = $('#cd-pg-slot');
+  if (!slot) return;
+  const seq = ++dossierFetchSeq;
+  slot.innerHTML = `<div class="faint" style="font-size:12px">Loading 6-agent Pond-Guard breakdown…</div>`;
+  try {
+    const res = await apiFetch(`/api/kyc/${encodeURIComponent(rec.id)}/pond-guard`);
+    if (!res.ok) throw new Error('Unavailable');
+    const data = await res.json();
+    if (dossierTargetId !== rec.id || seq !== dossierFetchSeq) return;
+    rec._pgEntityId = data.entityId || `kyc-${String(rec.id).toLowerCase()}`;
+    rec._pgRun = data.run || null;
+    slot.innerHTML = renderDossierPgHtml(rec._pgRun, rec.id);
+  } catch {
+    if (dossierTargetId === rec.id && seq === dossierFetchSeq) {
+      slot.innerHTML = renderDossierPgHtml(null, rec.id);
+    }
+  }
+}
+function renderDossierPolicyHtml(rec) {
+  const cites = policyCitations(rec);
+  const citeHtml = cites.length
+    ? cites.map(c => `<div class="policy-cite-card"><b>${c.rule ? `Rule ${esc(c.rule)} triggered` : 'Policy trigger'}</b><span>${esc(c.text)}</span></div>`).join('')
+    : `<div class="policy-cite-card ok"><b>No policy rule triggered</b><span>Within auto-clearance thresholds.</span></div>`;
+  const intake = rec.agent && rec.agent.intake;
+  const intakeLine = intake
+    ? `<div style="font-size:11.5px;color:var(--fg-2);padding:7px 9px;border-radius:8px;background:var(--surface);border:1px solid var(--line)"><b>Intake Check:</b> ${esc(String(intake.score))}/100 (${esc(intake.level)}) · ${esc(intake.recommendation_label || '')}${intake.rationale ? `<div style="margin-top:3px">${esc(intake.rationale)}</div>` : ''}</div>`
+    : '';
+  return `${citeHtml}${intakeLine}<div style="font-size:12px;color:var(--fg-2);line-height:1.45">${esc(rec.ai_rationale || 'No AI rationale recorded.')}</div>`;
+}
+function openCompDossier(rec) {
+  dossierTargetId = rec.id;
+  $('#cd-eyebrow').textContent = `${rec.id} · ${rec.request_status}`;
+  $('#cd-name').textContent = rec.counterparty_name;
+  $('#cd-sub').innerHTML = `<span>${esc(rec.entity_type)}</span><span>·</span><span class="mono">${esc(rec.country)}</span><span>·</span><span class="mono">${fmtSgd(rec.contract_value)}</span>`;
+
+  const ddq = rec.ddq_responses || {};
+  const hasDdq = Object.keys(ddq).length > 0;
+
+  $('#cd-body').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span class="badge-screen ${kycSlug(rec.screening_result)}">${esc(rec.screening_result)}</span>
+      ${aiBadgeHtml(rec)}
+      <span class="badge-ddq-status ${kycSlug(rec.ddq_status)}">DDQ ${esc(rec.ddq_status)}</span>
+    </div>
+    <div class="cd-section">
+      <div class="cd-section-head"><span>Pond-Guard · 6-Agent Breakdown</span><button class="btn sm" type="button" data-cd-rescreen="${esc(rec.id)}" style="height:24px" title="Re-run lightweight onboarding intake check">Rescreen</button></div>
+      <div id="cd-pg-slot"></div>
+    </div>
+    <div class="cd-section">
+      <div class="cd-section-head"><span>Policy Citations & AI Rationale</span></div>
+      <div id="cd-policy-slot" style="display:flex;flex-direction:column;gap:8px">${renderDossierPolicyHtml(rec)}</div>
+    </div>
+    <div class="cd-section">
+      <div class="cd-section-head"><span>Employee Submission & DDQ</span></div>
+      <div style="font-size:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">
+        <div><span class="faint">Submitted By:</span> <b>${esc(submitterName(rec))}</b></div>
+        <div><span class="faint">Department:</span> ${esc(rec.created_by_department || 'n/a')}</div>
+        <div><span class="faint">Relationship:</span> ${esc(rec.relationship_type || 'n/a')}</div>
+        <div><span class="faint">Monitoring:</span> ${rec.ongoing_monitoring ? 'Enabled' : 'Disabled'}</div>
+      </div>
+      ${ddqDucksPanelHtml(rec)}
+      <div class="faint" style="font-size:11.5px">${hasDdq ? 'Counterparty DDQ submitted. Open Full Review Modal for section-by-section answers & attachments.' : (rec.ddq_required ? `DDQ status: ${esc(rec.ddq_status)}` : 'No DDQ required.')}</div>
+    </div>`;
+
+  const decided = isDecided(rec);
+  $('#cd-act-approve').hidden = decided;
+  $('#cd-act-reject').hidden = decided;
+  $('#comp-dossier-backdrop').hidden = false;
+  const drawer = $('#comp-dossier-drawer');
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  loadDossierPondGuard(rec);
+}
+function closeCompDossier() {
+  dossierTargetId = null;
+  $('#comp-dossier-backdrop').hidden = true;
+  const drawer = $('#comp-dossier-drawer');
+  if (drawer) {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+}
+
+async function renderComplianceWorkspace() {
+  refreshKpis();
+  const tbody = $('#comp-table-body');
+  if (!tbody || !isCompliance()) return;
+  try {
+    const res = await apiFetch('/api/kyc?scope=all');
+    if (!res.ok) throw new Error('Failed to fetch triage queue');
+    const data = await res.json();
+    compRequestsCache = (data.requests || []).slice().sort((a, b) =>
+      triagePriority(a) - triagePriority(b) || String(b.submission_date).localeCompare(String(a.submission_date)));
+
+    renderComplianceViews();
     if (window.DuckTour && !$('#comp-help-btn')) {
       const help = DuckTour.helpButton('How it works', () => startComplianceTour(true));
       help.id = 'comp-help-btn';
@@ -8048,6 +8877,8 @@ async function renderComplianceWorkspace() {
   } catch (err) {
     console.error('Error rendering compliance queue:', err);
     tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:30px;color:var(--high-ink)">Error loading triage queue: ${esc(err.message)}</td></tr>`;
+    const feed = $('#comp-feed-list');
+    if (feed) feed.innerHTML = `<div class="card" style="max-width:680px;margin:0 auto;padding:24px;text-align:center;color:var(--high-ink)">Error loading triage queue: ${esc(err.message)}</div>`;
   }
 }
 
@@ -8283,20 +9114,174 @@ async function loadTriageQuestionnaire(id) {
 }
 
 function initComplianceControls() {
+  setCompViewMode(compViewMode, { persist: false, rerender: false });
+
+  $$('#comp-view-seg button').forEach(btn => {
+    btn.addEventListener('click', () => setCompViewMode(btn.dataset.compView, { persist: true, rerender: true }));
+  });
+
   $$('#comp-quick-filters button').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (pendingUndo) flushPendingTriage();
       $$('#comp-quick-filters button').forEach(b => b.classList.remove('on'));
       btn.classList.add('on');
       compFilterState.chip = btn.dataset.filter;
-      renderComplianceWorkspace();
+      renderComplianceViews();
     });
   });
   let timer = null;
   $('#comp-search-input').addEventListener('input', e => {
     clearTimeout(timer);
-    timer = setTimeout(() => { compFilterState.search = e.target.value.trim(); renderComplianceWorkspace(); }, 200);
+    timer = setTimeout(() => {
+      if (pendingUndo) flushPendingTriage();
+      compFilterState.search = e.target.value.trim();
+      renderComplianceViews();
+    }, 200);
   });
-  $('#comp-refresh-btn').addEventListener('click', renderComplianceWorkspace);
+  $('#comp-refresh-btn').addEventListener('click', () => {
+    if (pendingUndo) flushPendingTriage();
+    renderComplianceWorkspace();
+  });
+
+  const scrollFeedTo = idx => {
+    const cards = $$('#comp-feed-list .pf-card');
+    if (!cards.length) return;
+    const target = cards[Math.max(0, Math.min(idx, cards.length - 1))];
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  $('#comp-feed-next').addEventListener('click', () => {
+    if (!compFeedIds.length) return;
+    const nextIdx = compFeedVisibleIdx >= compFeedIds.length - 1 ? 0 : compFeedVisibleIdx + 1;
+    scrollFeedTo(nextIdx);
+  });
+
+  $('#comp-feed-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-pf-act]');
+    if (!btn) return;
+    const card = btn.closest('.pf-card');
+    if (!card) return;
+    const rec = compRequestsCache.find(r => r.id === card.dataset.kycId);
+    if (!rec) return;
+    const act = btn.dataset.pfAct;
+    if (act === 'inspect') openCompDossier(rec);
+    else if (act === 'Approve' || act === 'Reject') triggerFeedDecision(rec, act, card);
+  });
+
+  // Slide-over Dossier Drawer controls
+  $('#cd-close').addEventListener('click', closeCompDossier);
+  $('#comp-dossier-backdrop').addEventListener('click', closeCompDossier);
+  $('#cd-open-full').addEventListener('click', () => {
+    const rec = compRequestsCache.find(r => r.id === dossierTargetId);
+    closeCompDossier();
+    if (rec) openTriageModal(rec);
+  });
+  $('#cd-act-approve').addEventListener('click', () => {
+    const rec = compRequestsCache.find(r => r.id === dossierTargetId);
+    if (rec) triggerFeedDecision(rec, 'Approve');
+  });
+  $('#cd-act-reject').addEventListener('click', () => {
+    const rec = compRequestsCache.find(r => r.id === dossierTargetId);
+    if (rec) triggerFeedDecision(rec, 'Reject');
+  });
+  $('#cd-body').addEventListener('click', async e => {
+    const pgBtn = e.target.closest('[data-cd-pond-screen]');
+    if (pgBtn) {
+      const kycId = pgBtn.dataset.cdPondScreen;
+      const rec = compRequestsCache.find(r => r.id === kycId);
+      if (!rec) return;
+      const origLabel = pgBtn.textContent;
+      pgBtn.disabled = true;
+      pgBtn.textContent = 'Starting Pond-Guard…';
+      try {
+        const targetId = rec._pgEntityId || `kyc-${String(rec.id).toLowerCase()}`;
+        if (!ENT.has(targetId)) {
+          const kind = String(rec.entity_type || '').toLowerCase() === 'vessel' ? 'vessel'
+            : (String(rec.entity_type || '').toLowerCase() === 'person' ? 'person' : 'org');
+          ENT.set(targetId, { id: targetId, name: rec.counterparty_name, kind, a3: rec.country || '', flag: rec.country || '' });
+        }
+        const runPromise = runPondGuard(targetId);
+        openPgBig(targetId, pgBtn);
+        await runPromise;
+        if (dossierTargetId === rec.id) await loadDossierPondGuard(rec);
+        renderComplianceViews();
+        toast(`Pond-Guard 6-agent screening complete for ${rec.counterparty_name}`);
+      } catch (err) {
+        toast(`Pond-Guard: ${err.message}`);
+        pgBtn.disabled = false;
+        pgBtn.textContent = origLabel;
+      }
+      return;
+    }
+
+    const rescreenBtn = e.target.closest('[data-cd-rescreen]');
+    if (rescreenBtn) {
+      const kycId = rescreenBtn.dataset.cdRescreen;
+      const rec = compRequestsCache.find(r => r.id === kycId);
+      if (!rec) return;
+      rescreenBtn.disabled = true;
+      rescreenBtn.textContent = 'Rescreening…';
+      try {
+        const res = await apiFetch(`/api/kyc/${encodeURIComponent(kycId)}/agent/run`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ stage: 'intake' })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || data.error || 'Rescreen failed');
+        rec.agent = data.agent;
+        const pSlot = $('#cd-policy-slot');
+        if (pSlot && dossierTargetId === kycId) pSlot.innerHTML = renderDossierPolicyHtml(rec);
+        renderComplianceViews();
+        toast(`Intake rescreen updated for ${rec.counterparty_name}`);
+      } catch (err) {
+        toast(`Rescreen: ${err.message}`);
+      } finally {
+        if (rescreenBtn.isConnected) {
+          rescreenBtn.disabled = false;
+          rescreenBtn.textContent = 'Rescreen';
+        }
+      }
+    }
+  });
+
+  // High-Risk Override Modal controls
+  $('#comp-override-close').addEventListener('click', () => closeOverrideModal(true));
+  $('#comp-override-cancel').addEventListener('click', () => closeOverrideModal(true));
+  $('#comp-override-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeOverrideModal(true); });
+  $('#comp-override-confirm').addEventListener('click', () => {
+    const reason = $('#comp-override-reason').value.trim();
+    if (reason.length < 8) {
+      $('#comp-override-err').style.display = 'block';
+      $('#comp-override-reason').focus();
+      return;
+    }
+    const ctx = overridePending;
+    closeOverrideModal(false);
+    if (ctx && typeof ctx.onConfirm === 'function') ctx.onConfirm(reason);
+  });
+
+  // Undo snackbar & unload flush
+  $('#comp-undo-btn').addEventListener('click', undoPendingTriage);
+  window.addEventListener('beforeunload', () => { if (pendingUndo) flushPendingTriage(true); });
+
+  // Priority Feed keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('#comp-override-modal').hidden) { closeOverrideModal(true); return; }
+      if ($('#comp-dossier-drawer').classList.contains('open')) { closeCompDossier(); return; }
+      return;
+    }
+    if (!$('#view-compliance').classList.contains('on') || compViewMode !== 'feed') return;
+    if (!$('#comp-override-modal').hidden || !$('#comp-triage-modal').hidden || $('#comp-dossier-drawer').classList.contains('open')) return;
+    if (e.target && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const id = compFeedIds[compFeedVisibleIdx];
+    const rec = id ? compRequestsCache.find(r => r.id === id) : null;
+    const card = id ? $(`#comp-feed-list .pf-card[data-kyc-id="${CSS.escape(id)}"]`) : null;
+    if (e.key === 'ArrowRight' && rec && !isDecided(rec)) { e.preventDefault(); triggerFeedDecision(rec, 'Approve', card); }
+    else if (e.key === 'ArrowLeft' && rec && !isDecided(rec)) { e.preventDefault(); triggerFeedDecision(rec, 'Reject', card); }
+    else if (e.key === ' ' && rec) { e.preventDefault(); openCompDossier(rec); }
+    else if (e.key === 'ArrowDown' || e.key === 'j') { e.preventDefault(); scrollFeedTo(compFeedVisibleIdx + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'k') { e.preventDefault(); scrollFeedTo(compFeedVisibleIdx - 1); }
+  });
 
   // Supporting documents need the officer's identity headers, so fetch then save rather than link
   $('#triage-ddq-files').addEventListener('click', async e => {
@@ -8616,6 +9601,22 @@ async function runPondGuard(id){
   pgBigEvent(id,{type:'end'});
   RISK.bd.delete(id);
   await loadRisk();
+  // Re-fetch entity and sources so UI reflects post-rescreen state
+  try {
+    const [eRes, sRes] = await Promise.all([apiFetch('/api/entities/' + encodeURIComponent(id)), apiFetch('/api/sources')]);
+    if (eRes.ok) {
+      const fresh = await eRes.json();
+      const cur = ENT.get(id);
+      if (cur && fresh) Object.assign(cur, { risk: fresh.risk ?? cur.risk, conf: fresh.conf ?? cur.conf, trigger: fresh.trigger ?? cur.trigger, factors: fresh.factors ?? cur.factors, findings: fresh.findings ?? cur.findings });
+    }
+    if (sRes.ok) {
+      const sd = await sRes.json();
+      if (sd && Array.isArray(sd.sources)) {
+        for (const s of sd.sources) { if (!SOURCES.find(x => x.id === s.id)) SOURCES.unshift(s); }
+        renderSources();
+      }
+    }
+  } catch (_) {}
   redraw();
 }
 function whyHTML(e){return pondGuardHTML(e)+whyPanelHTML(e);}
@@ -8813,7 +9814,6 @@ function whyPanelHTML(e){
   const left=b.notCounted.length+b.rejected.length;
   const audit=left?`<details class="why-audit"><summary>${left} finding${left>1?'s':''} not counted</summary><ul>${b.notCounted.map(n=>`<li>${esc(n.id)}: ${esc(n.reason)}</li>`).join('')}${b.rejected.map(r=>`<li>${esc(r.summary||r.id)}: rejected. ${esc(r.reason)}</li>`).join('')}</ul></details>`:'';
   return `${strip}<div class="sec why"><div class="sec-h"><h3>Why <span data-count="${b.risk}">${b.risk}</span>?</h3><span class="pill plain ${levelCls(b.level.id)}">${esc(b.level.label)} risk</span></div>
-    ${b.demo?'<p class="faint" style="margin:0;font-size:11.5px">Demo data: this counterparty and its findings are fictional.</p>':''}
     ${rows||'<p class="muted" style="margin:0;font-size:12.5px">No finding added risk points.</p>'}
     <div class="why-total"><b><span data-count="${b.risk}">${b.risk}</span> of ${b.cap} · ${esc(b.level.label)}</b>${total?`<span>${esc(total)}</span>`:''}</div>
     <p class="why-route"><b>Route: ${esc(b.routeLabel)}.</b> ${esc(b.routeReason)} A person signs every decision.</p>
@@ -8884,7 +9884,7 @@ function renderCrawler(){
   const pill=$('#crawl-mode');if(pill){pill.textContent=CRAWL.mode==='live'?'Live agents':'Offline sample';pill.className='pill plain '+(CRAWL.mode==='live'?'q-monitor':'q-gaps');pill.title=CRAWL.reason||'The ADK crawler agents are connected';}
   const dp=CRAWL.demoPage;
   const crawlDemo=$('#crawl-demo');
-  if(crawlDemo)crawlDemo.innerHTML=dp?`<div class="hint" style="margin-bottom:12px">${ic('alert','sm')}<p style="margin:0"><b>Demo page (fictional).</b> A made-up port authority notice board served by DueDilly at <a href="${esc(dp.url)}" target="_blank" rel="noopener">${esc(dp.url)}</a>. ${!dp.added?'Add it as a source, then publish a change to see a ripple and a re-screen.':dp.version===2?'The changed version is published.':'Publish a change: a new notice that names Aurora Venture.'}</p><span style="display:flex;gap:6px;flex-wrap:wrap">${!dp.added?'<button class="btn sm" data-demo-page="1" type="button">Add the demo page</button>':dp.version===2?'<button class="btn sm" data-demo-page="1" type="button">Reset the demo page</button>':'<button class="btn sm primary" data-demo-page="2" type="button">Publish a change</button>'}</span></div>`:'';
+  if(crawlDemo)crawlDemo.innerHTML=dp?`<div class="hint" style="margin-bottom:12px">${ic('alert','sm')}<p style="margin:0"><b>Sample notice board.</b> A port authority notice board served by DueDilly at <a href="${esc(dp.url)}" target="_blank" rel="noopener">${esc(dp.url)}</a>. ${!dp.added?'Add it as a source, then publish a change to see a ripple and a re-screen.':dp.version===2?'The changed version is published.':'Publish a change: a new notice that names Aurora Venture.'}</p><span style="display:flex;gap:6px;flex-wrap:wrap">${!dp.added?'<button class="btn sm" data-demo-page="1" type="button">Add the demo page</button>':dp.version===2?'<button class="btn sm" data-demo-page="1" type="button">Reset the demo page</button>':'<button class="btn sm primary" data-demo-page="2" type="button">Publish a change</button>'}</span></div>`:'';
   const fixes=new Map();(CRAWL.proposals||[]).forEach(p=>fixes.set(p.sourceId,p));
   const crawlList=$('#crawl-list');
   if(crawlList)crawlList.innerHTML=CRAWL.sources.length?CRAWL.sources.map(s=>{
@@ -9335,6 +10335,129 @@ function renderRulesAlert(){
 /* =====================================================================
    VOICE-TO-ACTION & ASK DILLY SUPER AGENT
 ===================================================================== */
+window.entityMap = new Map();
+window.activeEntityId = window.activeEntityId || null;
+
+window.rebuildEntityMap = function() {
+  window.entityMap.clear();
+  for (const e of ENT.values()) {
+    if (e && e.name) window.entityMap.set(String(e.name).toLowerCase().trim(), { id: e.id, name: e.name, risk: e.risk, kind: e.kind });
+    if (e && e.short) window.entityMap.set(String(e.short).toLowerCase().trim(), { id: e.id, name: e.name, risk: e.risk, kind: e.kind });
+  }
+};
+window.rebuildEntityMap();
+
+window.DillyTools = (() => {
+  const STOP = new Set(['pte', 'ltd', 'llc', 'inc', 'corp', 'co', 'limited', 'company', 'the', 'of', 'and']);
+  function norm(s) {
+    return String(s || '').toLowerCase().trim()
+      .replace(/['’`]/g, '')
+      .replace(/\b(grandma|grand\s*ma|gramma|grand-?mother|nana)s?\b/g, 'grandma')
+      .replace(/\b(consultancy|consulting)\b/g, 'consulting')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
+  function resolveEntity(companyName) {
+    if (!window.entityMap.size) window.rebuildEntityMap();
+    const raw = String(companyName || '').trim();
+    if (!raw) {
+      const id = window.activeEntityId || (D && D.kind !== 'country' ? D.id : null);
+      return id && ENT.has(id) ? ENT.get(id) : null;
+    }
+    if (ENT.has(raw)) return ENT.get(raw);
+    const exact = window.entityMap.get(raw.toLowerCase());
+    if (exact && ENT.has(exact.id)) return ENT.get(exact.id);
+    const nq = norm(raw);
+    let best = null, bestScore = 0;
+    const qToks = nq.split(' ').filter(t => t && !STOP.has(t));
+    for (const e of ENT.values()) {
+      const nn = norm(e.name);
+      if (!nn) continue;
+      if (nn === nq) return e;
+      let sc = 0;
+      if (nq && (nn.includes(nq) || nq.includes(nn))) sc = 0.9 + (Math.min(nq.length, nn.length) / Math.max(nq.length, nn.length, 1)) * 0.1;
+      else if (qToks.length) {
+        const nToks = nn.split(' ').filter(t => t && !STOP.has(t));
+        const ov = qToks.filter(t => nToks.some(nt => nt === t || nt.includes(t) || t.includes(nt))).length;
+        if (ov) sc = ov / qToks.length;
+      }
+      if (sc > bestScore) { best = e; bestScore = sc; }
+    }
+    return bestScore >= 0.5 ? best : null;
+  }
+
+  async function get_high_risk_count() {
+    if (!ENT.size) await syncFromBackend();
+    const high = [...ENT.values()].filter(e => riskLevelOf(e.risk || 0).id === 'high');
+    return {
+      count: high.length,
+      high_risk_companies: high.map(e => ({ kyc_id: e.id, name: e.name, risk: e.risk })),
+    };
+  }
+
+  async function view_company_stats({ company_name, entity_id } = {}) {
+    const ent = (entity_id && ENT.get(entity_id)) || resolveEntity(company_name);
+    if (!ent) return { error: `Company "${company_name || ''}" not found.` };
+    window.activeEntityId = ent.id;
+    select(ent.id);
+    // Refresh latest entity payload from /api/entities/:id in background
+    apiFetch('/api/entities/' + encodeURIComponent(ent.id))
+      .then(r => r.ok ? r.json() : null)
+      .then(fresh => {
+        if (fresh && ENT.has(ent.id)) {
+          Object.assign(ENT.get(ent.id), { risk: fresh.risk ?? ent.risk, conf: fresh.conf ?? ent.conf, trigger: fresh.trigger ?? ent.trigger });
+          if (drawerOpen() && D.id === ent.id) renderDrawer();
+        }
+      }).catch(() => {});
+    return { company_name: ent.name, kyc_id: ent.id, status: 'opened' };
+  }
+
+  function rescreen_company({ company_name, entity_id } = {}) {
+    const ent = (entity_id && ENT.get(entity_id)) || resolveEntity(company_name);
+    if (!ent) return { error: `Company "${company_name || ''}" not found.` };
+    window.activeEntityId = ent.id;
+    // Open dossier, then mimic clicking the Pond-Guard screen button so the full-screen report maximises immediately
+    select(ent.id);
+    const btn = $('#dr-body [data-pg="screen"]');
+    if (btn && !btn.disabled) {
+      btn.click();
+    } else {
+      runPondGuard(ent.id);
+      openPgBig(ent.id, btn);
+    }
+    return { company_name: ent.name, kyc_id: ent.id, status: 'rescreening_started' };
+  }
+
+  async function explain_company_risk({ company_name, entity_id } = {}) {
+    const ent = (entity_id && ENT.get(entity_id)) || resolveEntity(company_name);
+    if (!ent) return { error: `Company "${company_name || ''}" not found.` };
+    window.activeEntityId = ent.id;
+    let bd = RISK.bd.get(ent.id) || null;
+    if (!bd) {
+      try {
+        const r = await apiFetch('/api/risk/breakdown/' + encodeURIComponent(ent.id));
+        if (r.ok) { const d = await r.json(); bd = d.breakdown || null; if (bd) RISK.bd.set(ent.id, bd); }
+      } catch (_) {}
+    }
+    const lines = (bd && Array.isArray(bd.lines)) ? bd.lines : [];
+    const score = (bd && typeof bd.risk === 'number') ? bd.risk : (ent.risk || 0);
+    const policies = [...new Set(lines.map(l => l.policy).filter(Boolean))];
+    const sources = [...new Set(lines.map(l => l.sourceName).filter(Boolean))];
+    const summaries = lines.map(l => l.summary || l.short).filter(Boolean);
+    const reason_summary = summaries.slice(0, 3).join('; ') || ent.trigger || 'elevated compliance risk indicators';
+    const violated_policy = policies.join(', ') || 'DueDilly Compliance Policy';
+    const recommended_action = score >= 75
+      ? 'Escalate to Compliance Officer immediately and halt onboarding pending enhanced due diligence.'
+      : score >= 50
+        ? 'Investigate findings and request enhanced due diligence before proceeding.'
+        : 'Continue standard ongoing monitoring.';
+    return { company_name: ent.name, kyc_id: ent.id, score, reason_summary, violated_policy, sources, recommended_action };
+  }
+
+  return { resolveEntity, get_high_risk_count, view_company_stats, rescreen_company, explain_company_risk };
+})();
+
 window.executeDillyActions = async function(actions) {
   if (!actions || !actions.length) return;
   for (const act of actions) {
@@ -9353,20 +10476,17 @@ window.executeDillyActions = async function(actions) {
       renderWatch();
     } else if (act.type === 'select_entity') {
       const id = act.payload && act.payload.entity_id;
-      if (id && ENT.has(id)) {
-        select(id);
-      }
+      const name = act.payload && act.payload.company_name;
+      await window.DillyTools.view_company_stats({ entity_id: id, company_name: name });
     } else if (act.type === 'run_screening') {
-      const target = (act.payload && act.payload.target) || (act.payload && act.payload.entity_id);
-      if (target) {
+      const id = act.payload && act.payload.entity_id;
+      const target = (act.payload && act.payload.target) || id;
+      const res = window.DillyTools.rescreen_company({ entity_id: id, company_name: target });
+      if (res && !res.error) {
+        toast(`Re-screening ${res.company_name}…`);
+      } else if (target) {
         toast(`Running AI screening on ${target}...`);
-        if (act.payload.entity_id && ENT.has(act.payload.entity_id)) {
-          select(act.payload.entity_id);
-        }
-        // screen:true goes straight to screening; it does not ask the agent again
-        setTimeout(() => {
-          runAsk({ k: 'free', q: target, screen: true });
-        }, 300);
+        setTimeout(() => { runAsk({ k: 'free', q: target, screen: true }); }, 300);
       }
     } else if (act.type === 'focus_region') {
       const q = String((act.payload && act.payload.query) || '').trim().toLowerCase();
@@ -9395,7 +10515,12 @@ window.speakDilly = function(text, onDone) {
     utt.pitch = 1.12; // friendly duck personality pitch
     let settled = false;
     const doneOnce = () => { if (!settled) { settled = true; finish(); } };
-    utt.onstart = () => { if (window.AstronautDilly) window.AstronautDilly.flashHappy(4000); };
+    utt.onstart = () => {
+      if (window.AstronautDilly) window.AstronautDilly.flashHappy(4000);
+      if (window.setDillyVoiceUI && !window.DillyLive.active && $('#dilly-voice-pill') && !$('#dilly-voice-pill').hidden) {
+        window.setDillyVoiceUI('speaking', undefined, clean);
+      }
+    };
     utt.onend = doneOnce;
     utt.onerror = doneOnce;
 
@@ -9433,6 +10558,46 @@ class DillyMic extends AudioWorkletProcessor {
 }
 registerProcessor('dilly-mic', DillyMic);`;
 
+window.setDillyVoiceUI = function(state, userTxt, dillyTxt) {
+  const topBtn = $('#topbar-mic-btn');
+  const topLbl = $('#topbar-mic-lbl');
+  const askMic = $('#ask-mic-btn');
+  const astro = $('#astronaut-dilly');
+  const pill = $('#dilly-voice-pill');
+  const vpState = $('#vp-state');
+  const vpUser = $('#vp-user');
+  const vpDilly = $('#vp-dilly');
+
+  const isListen = state === 'listening';
+  const isSpeak = state === 'speaking';
+  const isActive = isListen || isSpeak;
+
+  if (topBtn) {
+    topBtn.classList.toggle('listening', isListen);
+    topBtn.classList.toggle('speaking', isSpeak);
+  }
+  if (topLbl) topLbl.textContent = isSpeak ? 'Dilly speaking…' : isListen ? 'Listening…' : 'Voice';
+  if (askMic) askMic.classList.toggle('listening', isActive);
+  if (astro) {
+    astro.classList.toggle('voice-active', isActive);
+    astro.classList.toggle('voice-listening', isListen);
+    astro.classList.toggle('voice-speaking', isSpeak);
+  }
+  if (pill) {
+    pill.hidden = !isActive;
+    pill.classList.toggle('listening', isListen);
+    pill.classList.toggle('speaking', isSpeak);
+    if (vpState) vpState.textContent = isSpeak ? 'Dilly speaking' : 'Listening';
+    if (vpUser && typeof userTxt === 'string') {
+      vpUser.textContent = userTxt ? `You: “${userTxt}”` : 'Speak to Dilly…';
+    }
+    if (vpDilly && typeof dillyTxt === 'string') {
+      vpDilly.hidden = !dillyTxt;
+      vpDilly.textContent = dillyTxt ? `Dilly: ${dillyTxt}` : '';
+    }
+  }
+};
+
 window.DillyLive = (() => {
   let ws = null, micCtx = null, micStream = null, micNode = null, outCtx = null, nextAt = 0, playing = [], active = false;
   let userText = '', dillyText = '', turnOpen = false, bargeFrames = 0;
@@ -9456,6 +10621,7 @@ window.DillyLive = (() => {
     playing = [];
     bargeFrames = 0;
     if (outCtx) nextAt = outCtx.currentTime;
+    if (active) window.setDillyVoiceUI('listening', userText, dillyText);
   }
 
   function play(buf) {
@@ -9471,11 +10637,16 @@ window.DillyLive = (() => {
     nextAt = Math.max(nextAt, outCtx.currentTime + 0.02);
     src.start(nextAt); nextAt += audio.duration;
     playing.push(src);
+    window.setDillyVoiceUI('speaking', userText, dillyText);
     if (window.AstronautDilly) window.AstronautDilly.flashHappy(2000);
-    src.onended = () => { playing = playing.filter(s => s !== src); };
+    src.onended = () => {
+      playing = playing.filter(s => s !== src);
+      if (active && playing.length === 0) window.setDillyVoiceUI('listening', userText, dillyText);
+    };
   }
 
   function render() {
+    if (active) window.setDillyVoiceUI(playing.length > 0 ? 'speaking' : 'listening', userText, dillyText);
     const box = $('#answer'); if (!box) return;
     box.hidden = false; view.classList.add('has-answer');
     box.innerHTML = `<div class="answer-q">${ic('spark','spark')}<p>${esc(userText || 'Listening…')}</p><button class="dr-close" data-x type="button" aria-label="Close">${ic('close')}</button></div>
@@ -9484,6 +10655,20 @@ window.DillyLive = (() => {
       <p class="faint" style="font-size:11.5px;margin:8px 0 0">Live voice: Gemini Live through Google ADK. Speak any time to interrupt Dilly.</p></div>`;
     const x = box.querySelector('[data-x]');
     if (x) x.addEventListener('click', () => stop());
+  }
+
+  let closingAfterBye = false, byeTimer = null;
+  const isByePhrase = t => /\b(bye|goodbye|bye[- ]?bye|see you|stop listening)\b/i.test(String(t || ''));
+
+  function scheduleByeClose() {
+    if (byeTimer) clearTimeout(byeTimer);
+    const remainMs = (outCtx && nextAt > outCtx.currentTime) ? Math.ceil((nextAt - outCtx.currentTime) * 1000) + 250 : 450;
+    byeTimer = setTimeout(() => {
+      if (active) {
+        stop();
+        toast('Dilly voice closed');
+      }
+    }, Math.min(remainMs, 3500));
   }
 
   function onMessage(msg) {
@@ -9499,6 +10684,17 @@ window.DillyLive = (() => {
         if (turnOpen) { userText = ''; dillyText = ''; turnOpen = false; }
         userText = msg.partial ? (userText + msg.text) : (msg.text || userText);
         if ($('#ask-q')) $('#ask-q').value = userText;
+        if (!closingAfterBye && isByePhrase(userText)) {
+          closingAfterBye = true;
+          // Safety fallback in case model stays silent after "Bye"
+          if (byeTimer) clearTimeout(byeTimer);
+          byeTimer = setTimeout(() => {
+            if (active && closingAfterBye) {
+              stop();
+              toast('Dilly voice closed');
+            }
+          }, 3500);
+        }
       } else {
         turnOpen = true;
         dillyText = msg.partial ? (dillyText + msg.text) : (msg.text || dillyText);
@@ -9510,6 +10706,7 @@ window.DillyLive = (() => {
     } else if (msg.type === 'turn_complete') {
       turnOpen = true;
       if (window.AstronautDilly) window.AstronautDilly.flashHappy(2500);
+      if (closingAfterBye) scheduleByeClose();
     } else if (msg.type === 'error') {
       toast(msg.message || 'Live voice stopped');
       stop();
@@ -9571,13 +10768,19 @@ window.DillyLive = (() => {
       stop(); return false;
     }
     active = true; userText = ''; dillyText = ''; turnOpen = false; bargeFrames = 0;
+    if (window.activeEntityId) syncContext(window.activeEntityId);
     if (window.speechSynthesis) window.speechSynthesis.cancel();
-    $('#ask-mic-btn') && $('#ask-mic-btn').classList.add('listening');
-    $('#astronaut-dilly') && $('#astronaut-dilly').classList.add('voice-active');
+    window.setDillyVoiceUI('listening', '', '');
     if (window.AstronautDilly) window.AstronautDilly.setFocused();
     closeAsk(); if (S.view !== 'globe') showView('globe'); render();
     toast('Live voice on: talk to Dilly. Click the mic again to stop.');
     return true;
+  }
+
+  function syncContext(entityId) {
+    if (ws && ws.readyState === 1) {
+      try { ws.send(JSON.stringify({ type: 'context', active_entity_id: entityId || '' })); } catch (e) {}
+    }
   }
 
   function interrupt() {
@@ -9589,6 +10792,8 @@ window.DillyLive = (() => {
 
   function stop() {
     const was = active; active = false;
+    closingAfterBye = false;
+    if (byeTimer) { clearTimeout(byeTimer); byeTimer = null; }
     flush();
     try { ws && ws.readyState === 1 && ws.send(JSON.stringify({ type: 'close' })); } catch (e) {}
     try { ws && ws.close(); } catch (e) {}
@@ -9598,16 +10803,17 @@ window.DillyLive = (() => {
     try { micCtx && micCtx.close(); } catch (e) {}
     try { outCtx && outCtx.close(); } catch (e) {}
     micNode = micStream = micCtx = outCtx = null;
-    $('#ask-mic-btn') && $('#ask-mic-btn').classList.remove('listening');
-    $('#astronaut-dilly') && $('#astronaut-dilly').classList.remove('voice-active');
+    window.setDillyVoiceUI('idle', '', '');
     if (was && window.AstronautDilly) window.AstronautDilly.setFloat();
   }
 
-  return { start, stop, interrupt, get active() { return active; }, get speaking() { return playing.length > 0; } };
+  return { start, stop, interrupt, syncContext, get active() { return active; }, get speaking() { return playing.length > 0; } };
 })();
 
 function initDillyVoice() {
   const micBtn = $('#ask-mic-btn');
+  const topMicBtn = $('#topbar-mic-btn');
+  const vpStop = $('#vp-stop');
   const astro = $('#astronaut-dilly');
   const askInput = $('#ask-q');
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -9620,8 +10826,10 @@ function initDillyVoice() {
   }
 
   if (!SpeechRec) {
-    if (micBtn) micBtn.title = 'Speak to Dilly (live voice only in this browser)';
-    if (micBtn) micBtn.addEventListener('click', e => { e.stopPropagation(); if (window.DillyLive.active) window.DillyLive.stop(); else startVoice(); });
+    const toggleLive = e => { e.stopPropagation(); if (window.DillyLive.active) window.DillyLive.stop(); else startVoice(); };
+    if (micBtn) { micBtn.title = 'Speak to Dilly (live voice only in this browser)'; micBtn.addEventListener('click', toggleLive); }
+    if (topMicBtn) topMicBtn.addEventListener('click', toggleLive);
+    if (vpStop) vpStop.addEventListener('click', () => window.DillyLive.stop());
     if (astro) astro.addEventListener('contextmenu', e => { e.preventDefault(); if (!window.DillyLive.active) startVoice(); });
     return;
   }
@@ -9685,8 +10893,7 @@ function initDillyVoice() {
       isSpeakingOrThinking = false;
       rec.start();
       isListening = true;
-      if (micBtn) micBtn.classList.add('listening');
-      if (astro) astro.classList.add('voice-active');
+      window.setDillyVoiceUI('listening', '', undefined);
       if (window.AstronautDilly) window.AstronautDilly.setFocused();
       if (!isResume) toast('Listening... Continuous voice active. Click mic again to stop.');
     } catch(e) {}
@@ -9697,8 +10904,7 @@ function initDillyVoice() {
     isSpeakingOrThinking = false;
     pauseRecognition();
     window.speechSynthesis && window.speechSynthesis.cancel();
-    if (micBtn) micBtn.classList.remove('listening');
-    if (astro) astro.classList.remove('voice-active');
+    window.setDillyVoiceUI('idle', '', '');
     if (window.AstronautDilly) window.AstronautDilly.setFloat();
   }
 
@@ -9713,8 +10919,16 @@ function initDillyVoice() {
       }
     }
     const current = (finalAccumulatedTranscript + ' ' + interim).trim();
-    if (askInput && current) {
-      askInput.value = current;
+    if (current) {
+      if (askInput) askInput.value = current;
+      if (/\b(bye|goodbye|bye[- ]?bye|see you|stop listening)\b/i.test(current)) {
+        clearTimeout(silenceTimer);
+        finalAccumulatedTranscript = '';
+        stopListening();
+        toast('Dilly voice closed');
+        return;
+      }
+      window.setDillyVoiceUI('listening', current, undefined);
     }
     resetSilenceTimer();
   };
@@ -9742,18 +10956,22 @@ function initDillyVoice() {
     }
   };
 
-  if (micBtn) {
-    micBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (window.DillyLive.active) {
-        window.DillyLive.stop();
-      } else if (fallbackActive || isListening) {
-        stopListening();
-      } else {
-        startVoice();
-      }
-    });
-  }
+  const toggleVoice = (e) => {
+    e.stopPropagation();
+    if (window.DillyLive.active) {
+      window.DillyLive.stop();
+    } else if (fallbackActive || isListening) {
+      stopListening();
+    } else {
+      startVoice();
+    }
+  };
+  if (micBtn) micBtn.addEventListener('click', toggleVoice);
+  if (topMicBtn) topMicBtn.addEventListener('click', toggleVoice);
+  if (vpStop) vpStop.addEventListener('click', () => {
+    if (window.DillyLive.active) window.DillyLive.stop();
+    else stopListening();
+  });
 
   // Right-click or double-click Astronaut Dilly mascot to start voice input directly
   if (astro) {
@@ -9768,10 +10986,11 @@ function initDillyVoice() {
 
 function boot(){
   if(innerWidth<=1180)view.classList.add('watch-closed');
-  readColors();renderLegend();renderWatch();renderAlerts();renderReviews();renderCalib();renderSources();renderPolicies();
+  readColors();renderLegend();renderWatch();renderAlerts();renderReviews();renderCalib();renderSources();
   initKycPortalControls();
   initDillyVoice();
   bootSession();
+  renderPolicies();
   computeLayout();
   cSel.each(function(){this.style.fill=C['land-none'];});
   refreshStatus();

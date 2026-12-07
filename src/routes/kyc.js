@@ -394,21 +394,137 @@ router.post('/:id/triage', requireRole('compliance_officer'), (req, res) => {
 /**
  * GET /api/kyc/:id/pond-guard
  * Where the Pond-Guard screening of this request stands, and what Dilly suggested. Officers also see the runs left today.
+ * Resolves stored Pond-Guard findings under either `kyc-<id>` or a linked counterparty entity on the globe,
+ * returning `{ run: null }` (HTTP 200) when no run has been recorded yet.
  */
+function buildPondGuardRun(db, request) {
+  const pondGuard = require('../services/pondGuardService');
+  const riskService = require('../risk/riskService');
+  const { getRules } = require('../risk/rulesStore');
+  const kycEntityId = `kyc-${String(request.id).toLowerCase()}`;
+  const normName = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const targetName = normName(request.counterparty_name);
+  const entities = db.getAllEntities();
+  const matchedEntity = entities.find(e => e.id === kycEntityId)
+    || (targetName ? entities.find(e => normName(e.name) === targetName) : null)
+    || null;
+  const linkedEntityId = matchedEntity ? matchedEntity.id : kycEntityId;
+  const candidates = [...new Set([kycEntityId, matchedEntity && matchedEntity.id].filter(Boolean))];
+
+  let sourceId = null;
+  let records = [];
+  let checks = null;
+  let breakdown = null;
+  let suggestion = null;
+  for (const cid of candidates) {
+    const recs = db.getFindingRecords(cid) || [];
+    const chk = db.getRiskChecks(cid);
+    const sug = pondGuard.latestSuggestion(db, cid);
+    const bd = riskService.assessEntity(db, cid);
+    if (recs.length || (chk && Object.keys(chk).some(k => k !== '_kind')) || sug) {
+      sourceId = cid;
+      records = recs;
+      checks = chk || {};
+      breakdown = bd;
+      suggestion = sug;
+      break;
+    }
+  }
+  if (!sourceId) {
+    return { entityId: linkedEntityId, run: null, suggestion: null };
+  }
+
+  const kind = String(request.entity_type || '').toLowerCase() === 'vessel'
+    ? 'vessel'
+    : (matchedEntity ? matchedEntity.kind : 'org');
+  const kinds = pondGuard.kindsFor({ kind });
+  const rules = getRules(db);
+  const agents = kinds.map(agentId => {
+    const meta = pondGuard.AGENTS[agentId];
+    const cats = new Set(meta.categories || []);
+    const chk = checks[meta.check] || null;
+    const agentFindings = records
+      .filter(r => r.finding && (r.finding.agent === agentId || cats.has(r.finding.category)))
+      .map(r => {
+        const f = r.finding;
+        const accepted = r.status === 'accepted';
+        return {
+          id: f.id,
+          category: accepted ? f.category : '',
+          short: accepted ? ((rules.rowById[f.category] || {}).short || f.category) : 'Not counted',
+          summary: f.summary || '',
+          quote: f.evidence_quote || '',
+          sourceName: f.source_name || '',
+          sourceUrl: f.source_url || '',
+          accepted,
+          reason: r.reason || ''
+        };
+      });
+    return {
+      id: agentId,
+      label: meta.label,
+      state: 'done',
+      ok: chk ? chk.ran !== false : true,
+      note: chk && chk.result ? chk.result : '',
+      findings: agentFindings
+    };
+  });
+  return {
+    entityId: linkedEntityId,
+    suggestion,
+    run: {
+      entityId: sourceId,
+      mode: (suggestion && suggestion.mode) || 'stored',
+      agents,
+      breakdown,
+      dilly: (suggestion && suggestion.detail && suggestion.detail.dilly) || null
+    }
+  };
+}
+
 function pondGuardView(req, request) {
   const db = getDb();
   const pondGuard = require('../services/pondGuardService');
-  const out = { state: request.pond_guard || null, suggestion: pondGuard.latestSuggestion(db, `kyc-${String(request.id).toLowerCase()}`) };
-  if (req.user.role === 'compliance_officer') { const s = pondGuard.status(db); out.runs = { left: s.left, dailyCap: s.dailyCap }; }
+  const resolved = buildPondGuardRun(db, request);
+  const out = {
+    entityId: resolved.entityId,
+    run: resolved.run,
+    state: request.pond_guard || null,
+    suggestion: resolved.suggestion
+  };
+  if (req.user.role === 'compliance_officer') {
+    const s = pondGuard.status(db);
+    out.runs = { left: s.left, dailyCap: s.dailyCap };
+  }
   return out;
 }
 const ownRequest = (req, request) => !(isScopedEmployee(req) && (request.created_by_email || '').toLowerCase() !== req.user.email);
 
 router.get('/:id/pond-guard', (req, res) => {
   const request = getDb().getKycRequestById(req.params.id);
-  if (!request) return res.status(404).json({ error: 'KYC request not found' });
+  if (!request) return res.json({ success: true, run: null, state: null, entityId: null, suggestion: null });
   if (!ownRequest(req, request)) return res.status(403).json({ error: 'Access denied', message: 'Employees can only view their own KYC requests' });
   res.json(Object.assign({ success: true, request: withDucks(request) }, pondGuardView(req, request)));
+});
+
+/**
+ * POST /api/kyc/:id/pond-guard   { force?: true }
+ * Runs the 6-agent Pond-Guard screening for this KYC request and returns the updated breakdown.
+ */
+router.post('/:id/pond-guard', require('../middleware/rateLimit').aiRateLimit, async (req, res) => {
+  try {
+    const db = getDb();
+    const request = db.getKycRequestById(req.params.id);
+    if (!request) return res.status(404).json({ error: 'KYC request not found' });
+    if (!ownRequest(req, request)) return res.status(403).json({ error: 'Access denied', message: 'Employees can only view their own KYC requests' });
+    const force = req.user.role === 'compliance_officer' && (req.body ? req.body.force !== false : true);
+    await kycService.screenRequest(db, request.id, { force });
+    const after = db.getKycRequestById(request.id);
+    res.json(Object.assign({ success: true, ran: true, request: withDucks(after) }, pondGuardView(req, after)));
+  } catch (err) {
+    console.error('Pond-Guard screening failed:', err);
+    res.status(err.status || 500).json({ error: 'Screening could not finish', message: 'The first result stays. Please try again.' });
+  }
 });
 
 /**

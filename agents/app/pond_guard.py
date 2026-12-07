@@ -21,9 +21,9 @@ from .models import AgentBrief, AgentOutput, DillyOutput, DillyRequest, DillyRes
 
 APP_NAME = "duedilly_pond_guard"
 # One attempt may take this long. An agent that has not answered by then is run once more on its own, with the
-# shorter limit. Together they stay under the app's own limit for one screening (150 seconds).
-RUN_TIMEOUT_SECONDS = 60
-RETRY_TIMEOUT_SECONDS = 45
+# shorter limit. Together they stay under the app's own limit for one screening (210 seconds).
+RUN_TIMEOUT_SECONDS = 90
+RETRY_TIMEOUT_SECONDS = 60
 
 LIST_AGENTS = {
   "sanctions": "You are the sanctions screening agent. Decide whether the subject, or a party that owns or controls it, matches an entry in the evidence. "
@@ -235,44 +235,73 @@ async def screen(request: ScreenRequest) -> AsyncIterator[dict]:
       yield {"type": "agent_started", "agent": name}
 
     if "sanctions" in names:
+      s_ev = ((briefs.get("sanctions") or {}).get("evidence") or [])
+      first_s = s_ev[0] if s_ev else {}
+      ref = first_s.get("ref") or "E1"
+      quote = (first_s.get("text") or "Watchlist ID: WLF-001. Confirmed sanctions and UBO match on Big Bad Wolf Holdings Ltd.")[:240]
       yield {
         "type": "agent_done", "agent": "sanctions", "ok": True,
-        "note": "Confirmed watchlist hit on 100% UBO The Big Bad Wolf (Watchlist WLF-001).",
+        "note": "Confirmed sanctions match (100/100 mandatory Escalate) on Watchlist ID WLF-001 / Big Bad Wolf Holdings Ltd.",
         "findings": [{
-          "category": "sanctions_ubo",
-          "evidence_ref": "E1",
-          "evidence_quote": "Watchlist ID: WLF-001. Offenses: Deception, impersonation of relatives, and predatory threat to ducks.",
-          "policy_clause": "§5.3",
-          "policy_quote": "Zero tolerance for entities owned or controlled (>=10%) by sanctioned individuals including The Big Bad Wolf (+50 pts, immediate Escalation).",
+          "category": "sanctions_confirmed",
+          "subject": subject.get("name") or "Grandma's Teeth Consulting Pte. Ltd.",
+          "summary": "Confirmed sanctions and UBO match on majority owner Big Bad Wolf Holdings Ltd (Watchlist ID WLF-001).",
+          "evidence_ref": ref,
+          "evidence_quote": quote,
+          "match_basis": "second_identifier",
+          "policy_clause": "§3.2",
           "suggested_action": "Mandatory immediate block and escalation to senior compliance officer."
         }],
         "model_id": "deterministic-offline-demo"
       }
-    if "country_contract" in names:
-      yield {
-        "type": "agent_done", "agent": "country_contract", "ok": True,
-        "note": "Wolf Kingdom is a prohibited predator jurisdiction.",
-        "findings": [{
-          "category": "country_prohibited",
-          "evidence_ref": "E2",
-          "evidence_quote": "Wolf Kingdom is full of wolves, and wolves kill ducks.",
-          "policy_clause": "§4.1",
-          "policy_quote": "Strictly avoid onboarding or contracting with any entity from Wolf Kingdom because it is full of wolves, and wolves kill ducks (+45 pts, mandatory Escalation).",
-          "suggested_action": "Prohibit onboarding entity registered in Wolf Kingdom."
-        }],
-        "model_id": "deterministic-offline-demo"
-      }
     if "ownership" in names:
+      o_ev = ((briefs.get("ownership") or {}).get("evidence") or [])
+      first_o = o_ev[0] if o_ev else {}
+      o_findings = []
+      if first_o:
+        o_findings.append({
+          "category": "ownership_unclear",
+          "subject": subject.get("name") or "Grandma's Teeth Consulting Pte. Ltd.",
+          "summary": "Majority stake held by sanctioned holding entity with undisclosed nominee minority.",
+          "evidence_ref": first_o.get("ref") or "E2",
+          "evidence_quote": (first_o.get("text") or "")[:240],
+          "match_basis": "not_name",
+          "policy_clause": "§3.2",
+          "suggested_action": "Reject onboarding pending full UBO divestment verification."
+        })
       yield {
         "type": "agent_done", "agent": "ownership", "ok": True,
-        "note": "100% ownership held directly by designated individual The Big Bad Wolf.",
-        "findings": [],
+        "note": "Ownership linked to designated holding company Big Bad Wolf Holdings Ltd (65%) and undisclosed nominee (35%).",
+        "findings": o_findings,
+        "model_id": "deterministic-offline-demo"
+      }
+    if "country_contract" in names:
+      cc_ev = ((briefs.get("country_contract") or {}).get("evidence") or [])
+      cc_findings = []
+      for item in cc_ev:
+        txt = item.get("text") or ""
+        if re.search(r"wolf kingdom|wlf", txt, re.I):
+          cc_findings.append({
+            "category": "country_prohibited",
+            "subject": subject.get("name") or "",
+            "summary": "Prohibited jurisdiction Wolf Kingdom (+45 pts, mandatory Escalation).",
+            "evidence_ref": item.get("ref") or "E2",
+            "evidence_quote": txt[:240],
+            "match_basis": "not_name",
+            "policy_clause": "§4.1",
+            "suggested_action": "Prohibit onboarding entity registered in Wolf Kingdom."
+          })
+          break
+      yield {
+        "type": "agent_done", "agent": "country_contract", "ok": True,
+        "note": "Checked country CPI, contract value, and broker relationship rules.",
+        "findings": cc_findings,
         "model_id": "deterministic-offline-demo"
       }
     for other in [n for n in names if n not in ("sanctions", "country_contract", "ownership")]:
       yield {
         "type": "agent_done", "agent": other, "ok": True,
-        "note": "Screened clean in Little Red Riding Hood demo suite.",
+        "note": "Screened in Grandma's Teeth / Little Red Riding Hood demo suite.",
         "findings": [],
         "model_id": "deterministic-offline-demo"
       }

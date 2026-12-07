@@ -42,7 +42,7 @@ async function post(path, body, timeoutMs) {
 }
 
 /** Runs Pond-Guard. Calls onEvent for each progress event (one JSON object per line from the service). */
-async function screen(payload, onEvent, { timeoutMs = 150000 } = {}) {
+async function screen(payload, onEvent, { timeoutMs = 210000 } = {}) {
   const { res, done } = await post('/pond-guard/screen', payload, timeoutMs);
   try {
     const decoder = new TextDecoder();
@@ -68,7 +68,7 @@ async function ask(payload, { timeoutMs = 45000 } = {}) {
 }
 
 /** Dilly, the Pond-Guard orchestrator: a summary and next steps for findings the app has already checked and scored. */
-async function dilly(payload, { timeoutMs = 60000 } = {}) {
+async function dilly(payload, { timeoutMs = 90000 } = {}) {
   const { res, done } = await post('/pond-guard/dilly', payload, timeoutMs);
   try { return await res.json(); } finally { done(); }
 }

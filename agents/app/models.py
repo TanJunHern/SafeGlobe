@@ -211,6 +211,7 @@ class AskRequest(BaseModel):
   question: str = Field(min_length=1, max_length=2000)
   user_role: str = "employee"
   session_id: Optional[str] = None
+  active_entity_id: Optional[str] = None
 
 
 class AskResponse(BaseModel):
